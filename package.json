@@ -1,0 +1,11 @@
+{
+  "name": "website-design",
+  "private": true,
+  "description": "Design tooling for the website build. Run `npm install` once so the impeccable detector has its HTML/CSS parsers; without them it falls back to regex matching and undercounts findings.",
+  "devDependencies": {
+    "css-select": "^7.0.0",
+    "css-tree": "^3.2.1",
+    "domutils": "^4.0.2",
+    "htmlparser2": "^12.0.0"
+  }
+}
