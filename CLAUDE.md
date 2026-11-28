@@ -10,7 +10,12 @@ the live store, not assumed.
 
 ## Themes
 
-Live theme is **Futurer** — `gid://shopify/OnlineStoreTheme/187515011393`, role `MAIN`.
+Live theme (verified 2026-11-28) is **Tron — home page products (draft)** —
+`gid://shopify/OnlineStoreTheme/189205250369`, role `MAIN`. Futurer
+(`187515011393`) is **gone from the store**; don't go looking for it.
+
+The redesign work lives in **Tron — rebuild Nov 27** —
+`gid://shopify/OnlineStoreTheme/192114688321`, unpublished.
 
 It is an XO / "xotiny" based theme: `xo-` prefixed web components, `xo-critical.min.js`,
 `xo-webcomponents.min.js`, and an `xo-root` wrapper in `layout/theme.liquid`.
@@ -43,19 +48,33 @@ Allowed:
 - Full read of any file body on any theme
 
 Blocked:
-- Any write targeting the live/MAIN theme
 - `themePublish` — **the user publishes, always**
 - `themeDelete`
+
+**Writes to the live/MAIN theme are NOT blocked** (verified 2026-11-28 — an earlier
+note here claimed they were). `theme_bash` + `theme_commit` against the MAIN theme
+go live the moment you commit, with no second confirmation. Treat every live-theme
+edit as an outward-facing change and get the user's say-so first. `theme_screenshot`
+renders pending edits before commit, so always look before you save.
 
 So the workflow is: duplicate Futurer, rebuild inside the copy, user publishes.
 
 ## Media library
 
 - Mixed images, video, and PDFs (spec sheets, MSDS).
-- **`alt` text is empty on every file sampled.** Filenames are not descriptive either —
-  e.g. `UC102.47copy.jpg`, `ChatGPT_Image_Jul_28_2026_at_04_56_09_PM.png`. Metadata alone
-  will not tell you what an image depicts. You must actually look at it.
-- Adding alt text would help SEO and accessibility regardless of this project.
+- **Alt text is complete as of 2026-11-28.** All ~695 media items across the 157
+  active products carry alt text. Don't repeat that sweep — an earlier note here
+  said it was empty everywhere, which was true once and is no longer.
+- **Filenames lie.** `Icy_blue_iPhone_with_100W_cable.png` is a MacBook shot;
+  `CharcoalchargerwithcenteredTRONlogo.png` is a three-device charging scene.
+  Metadata will not tell you what an image shows — look at it.
+- Images are fetchable and viewable: `curl` the CDN URL with `&width=700` appended,
+  then Read the file. `ffmpeg` is installed, so product videos can be sampled into
+  frames and actually watched rather than guessed at.
+- **Quality is uneven.** Plenty of older alt text is just the product title with
+  "(view 2)", "(view 3)" tacked on, and some is wrong outright — the TR93 blue 60W
+  cable carries alt text describing a grey 20W Lightning cable, and TR87 has one
+  describing a 25W wall plug. Worth a cleanup pass sometime.
 
 ## Network access — check this first
 
