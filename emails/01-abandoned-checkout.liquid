@@ -1,0 +1,167 @@
+{% comment %}
+  TRON — Abandoned checkout notification
+  WHERE THIS GOES: Shopify admin → Settings → Notifications → Customer notifications
+                   → "Abandoned checkout" → Edit code → replace the whole template.
+  This is a Shopify NOTIFICATION template, so raw Liquid/HTML works here.
+  Variables used are Shopify's own: url, customer, line_items, shop.
+{% endcomment %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Your cart at TRON</title>
+<style>
+  /* Clients that support <style> get the polish; the inline styles below carry the rest. */
+  body { margin:0; padding:0; width:100% !important; background:#f4f5f6; }
+  img { border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
+  a { color:#2a9fb4; }
+  .t-wrap { width:100%; background:#f4f5f6; }
+  .t-card { width:600px; max-width:600px; }
+  @media only screen and (max-width:620px) {
+    .t-card { width:100% !important; }
+    .t-pad { padding-left:24px !important; padding-right:24px !important; }
+    .t-h1 { font-size:26px !important; line-height:32px !important; }
+    .t-stack { display:block !important; width:100% !important; }
+    .t-trust td { display:block !important; width:100% !important; text-align:left !important; padding:6px 0 !important; }
+  }
+</style>
+</head>
+<body style="margin:0; padding:0; background:#f4f5f6;">
+
+<!-- Preheader: shows in the inbox preview, hidden in the body -->
+<div style="display:none; font-size:1px; color:#f4f5f6; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden;">
+  Still in your cart. Free shipping and 30-day free returns on every order.
+</div>
+
+<table role="presentation" class="t-wrap" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f4f5f6;">
+  <tr>
+    <td align="center" style="padding:32px 12px;">
+
+      <table role="presentation" class="t-card" cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px; max-width:600px; background:#ffffff; border-radius:14px; overflow:hidden;">
+
+        <!-- Wordmark -->
+        <tr>
+          <td class="t-pad" align="center" style="padding:36px 40px 0 40px;">
+            <a href="{{ shop.url }}" style="text-decoration:none; color:#111418; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:19px; font-weight:700; letter-spacing:0.26em;">TRON</a>
+          </td>
+        </tr>
+
+        <!-- Headline -->
+        <tr>
+          <td class="t-pad" align="center" style="padding:34px 40px 0 40px;">
+            <h1 class="t-h1" style="margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:30px; line-height:36px; font-weight:700; color:#111418; letter-spacing:-0.02em;">
+              {% if customer.first_name %}{{ customer.first_name }}, you{% else %}You{% endif %} left this behind.
+            </h1>
+            <p style="margin:14px 0 0 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:16px; line-height:25px; color:#5b6670;">
+              Your cart is still saved. Pick up where you stopped.
+            </p>
+          </td>
+        </tr>
+
+        <!-- Primary CTA -->
+        <tr>
+          <td class="t-pad" align="center" style="padding:28px 40px 0 40px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" bgcolor="#2a9fb4" style="border-radius:8px;">
+                  <a href="{{ url }}" style="display:inline-block; padding:15px 38px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:16px; font-weight:600; color:#ffffff; text-decoration:none; border-radius:8px;">Return to checkout</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Hairline -->
+        <tr>
+          <td class="t-pad" style="padding:36px 40px 0 40px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+              <tr><td height="1" style="height:1px; background:#e7eaec; line-height:1px; font-size:0;">&nbsp;</td></tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Line items -->
+        <tr>
+          <td class="t-pad" style="padding:8px 40px 0 40px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+              {% for line in line_items %}
+              <tr>
+                <td width="72" valign="top" style="padding:22px 0;">
+                  {% if line.image %}
+                    <img src="{{ line | img_url: 'compact' }}" alt="{{ line.title | escape }}" width="60" height="60" style="display:block; width:60px; height:60px; border-radius:8px; background:#f4f5f6;">
+                  {% else %}
+                    <div style="width:60px; height:60px; border-radius:8px; background:#f4f5f6;">&nbsp;</div>
+                  {% endif %}
+                </td>
+                <td valign="top" style="padding:22px 18px 22px 4px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+                  <div style="font-size:15px; line-height:21px; font-weight:600; color:#111418;">{{ line.title }}</div>
+                  {% if line.variant.title != 'Default Title' and line.variant.title %}
+                    <div style="font-size:13px; line-height:19px; color:#8a949c; padding-top:3px;">{{ line.variant.title }}</div>
+                  {% endif %}
+                  <div style="font-size:13px; line-height:19px; color:#8a949c; padding-top:3px;">Qty {{ line.quantity }}</div>
+                </td>
+                <td valign="top" align="right" style="padding:22px 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:15px; font-weight:600; color:#111418; white-space:nowrap;">
+                  {{ line.final_line_price | money }}
+                </td>
+              </tr>
+              {% unless forloop.last %}
+              <tr><td colspan="3" height="1" style="height:1px; background:#f0f2f3; line-height:1px; font-size:0;">&nbsp;</td></tr>
+              {% endunless %}
+              {% endfor %}
+            </table>
+          </td>
+        </tr>
+
+        <!-- Hairline -->
+        <tr>
+          <td class="t-pad" style="padding:8px 40px 0 40px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+              <tr><td height="1" style="height:1px; background:#e7eaec; line-height:1px; font-size:0;">&nbsp;</td></tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Trust row: every line here is verified against the store's own policies -->
+        <tr>
+          <td class="t-pad" style="padding:26px 40px 0 40px;">
+            <table role="presentation" class="t-trust" cellpadding="0" cellspacing="0" border="0" width="100%" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:13px; line-height:19px; color:#5b6670;">
+              <tr>
+                <td width="33%" align="left" valign="top" style="padding-right:8px;"><strong style="color:#111418; font-weight:600;">Free shipping</strong><br>On every order</td>
+                <td width="34%" align="center" valign="top" style="padding:0 8px;"><strong style="color:#111418; font-weight:600;">30-day returns</strong><br>Return shipping free</td>
+                <td width="33%" align="right" valign="top" style="padding-left:8px;"><strong style="color:#111418; font-weight:600;">2-year warranty</strong><br>Limited warranty</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Secondary CTA -->
+        <tr>
+          <td class="t-pad" align="center" style="padding:30px 40px 40px 40px;">
+            <a href="{{ url }}" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:15px; font-weight:600; color:#2a9fb4; text-decoration:none; border-bottom:1px solid #b9dde4; padding-bottom:2px;">Complete your order</a>
+          </td>
+        </tr>
+
+      </table>
+
+      <!-- Footer -->
+      <table role="presentation" class="t-card" cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px; max-width:600px;">
+        <tr>
+          <td class="t-pad" align="center" style="padding:26px 40px 10px 40px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:12px; line-height:19px; color:#8a949c;">
+            Questions? Reply to this email or write to <a href="mailto:info@tron-us.com" style="color:#5b6670; text-decoration:underline;">info@tron-us.com</a>.
+          </td>
+        </tr>
+        <tr>
+          <td class="t-pad" align="center" style="padding:0 40px 36px 40px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; font-size:11px; line-height:18px; color:#a7b0b7;">
+            Tron | US &nbsp;·&nbsp; 2930 Belvidere Road, Waukegan, IL 60085, United States
+          </td>
+        </tr>
+      </table>
+
+    </td>
+  </tr>
+</table>
+</body>
+</html>

@@ -10,23 +10,38 @@ the live store, not assumed.
 
 ## Themes
 
-Live theme (verified 2026-11-28) is **Tron — home page products (draft)** —
-`gid://shopify/OnlineStoreTheme/189205250369`, role `MAIN`. Futurer
-(`187515011393`) is **gone from the store**; don't go looking for it.
+**The redesign is LIVE.** As of 2026-11-28 ~17:52 the user published
+**Tron — rebuild Nov 27** — `gid://shopify/OnlineStoreTheme/192114688321`, role `MAIN`.
+It is what tron-us.com serves now. The old live theme
+(`189205250369`, "Tron — home page products (draft)") is back to `UNPUBLISHED`.
 
-The redesign work lives in **Tron — rebuild Nov 27** —
-`gid://shopify/OnlineStoreTheme/192114688321`, unpublished.
+**Writes to the live/MAIN theme do NOT persist** (verified 2026-11-28, correcting an
+earlier note here that claimed the opposite). `theme_bash` edits apply to the sandbox and
+`theme_commit` returns a commit hash with `saved: []`, `pushErrors: []` and a long
+`awaitingPublish` list — but nothing reaches the theme. Reading the file back through
+`theme(id:).files(filenames:)` shows the original, untouched. It fails silently; the
+commit result looks like success. **Always read a file back via GraphQL after committing
+to confirm a write landed.**
+
+So the workflow is: `themeDuplicate` the live theme, edit the copy, user publishes.
+Current working copy: **Tron — cart upsell + fixes Nov 28** —
+`gid://shopify/OnlineStoreTheme/192172654913`, unpublished.
+
+A freshly duplicated theme returns `"This theme is still being processed. Try again
+shortly."` for a minute or so before it accepts writes.
 
 It is an XO / "xotiny" based theme: `xo-` prefixed web components, `xo-critical.min.js`,
 `xo-webcomponents.min.js`, and an `xo-root` wrapper in `layout/theme.liquid`.
 Standard Shopify 2.0 structure otherwise. `assets/styles.css` is ~300KB and
 `config/settings_schema.json` ~57KB, so it is a large, heavily customised theme.
 
-There are 19 other themes on the store, all unpublished or demo. Several are older
-Tron variants (`Tron`, `Tron with Installments message`, `Updated copy of Tron | US`)
-and several are stock themes (Whisper, Electro, Refresh, Savor, Horizon, Tinker,
-Impact, Prestige, Concept, Yuva). Do not assume any of them is a safe scratch space —
-ask first.
+There are only **7 themes** on the store now, not the 20 an earlier note claimed — most of
+the old Tron variants and all the stock themes (Whisper, Electro, Refresh, Savor, Horizon,
+Tinker, Impact, Prestige, Concept, Yuva) have been deleted. What remains:
+`shogun-preview-devtheme` (DEVELOPMENT), `Futurer — Redesign WIP`,
+`Tron — home page products (draft)`, `Tron — specs + PDP pass (draft)`,
+`Tron — Under Construction`, `Tron — site fixes Nov 6` (all UNPUBLISHED).
+Do not assume any is a safe scratch space — ask first.
 
 ## Shogun is installed
 
@@ -51,13 +66,9 @@ Blocked:
 - `themePublish` — **the user publishes, always**
 - `themeDelete`
 
-**Writes to the live/MAIN theme are NOT blocked** (verified 2026-11-28 — an earlier
-note here claimed they were). `theme_bash` + `theme_commit` against the MAIN theme
-go live the moment you commit, with no second confirmation. Treat every live-theme
-edit as an outward-facing change and get the user's say-so first. `theme_screenshot`
-renders pending edits before commit, so always look before you save.
-
-So the workflow is: duplicate Futurer, rebuild inside the copy, user publishes.
+**Writes to the live/MAIN theme silently do nothing** — see Themes above. Work in an
+unpublished duplicate and have the user publish. `theme_screenshot` renders pending
+edits before commit, so look before you save.
 
 ## Media library
 
