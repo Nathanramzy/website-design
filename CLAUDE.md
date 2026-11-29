@@ -209,3 +209,81 @@ Verified and worth knowing:
   on every page. Used `shopLocaleUpdate(published: false)`, not `shopLocaleDisable`, which
   destroys translations. `/ar/` now 404s and the alternates are gone. Reverse with
   `shopLocaleUpdate(locale: "ar", shopLocale: { published: true })`.
+
+## Holiday Sale — live from 2026-11-29
+
+**The discount is LIVE on the store right now** (discounts are store-level, not theme-level,
+so it applies before the theme is published).
+
+- **"Holiday Sale — 30% off everything"** — `DiscountAutomaticNode/1970440765761`, 30%,
+  `items: { all: true }`, no end date. Verified firing for anonymous guests: TR52 $16.99 →
+  $11.90, TR90 $63.99 → $44.80, read from `/cart.js`.
+- It **stacks** with "15% Off New Customers". This works only because of a quirk worth
+  remembering: `discountAutomaticBasicCreate` with `customerGets.items = { all: true }`
+  creates an **ORDER**-class discount, while the 15% is **PRODUCT** class. Two discounts of
+  the same class can never combine; one of each can. Both now have the matching
+  `combinesWith` flag set. Shopify applies them sequentially, so the two together are
+  **40.5% off**, not 45%.
+- There is **no order-class automatic discount mutation** — the only automatic ones are
+  `discountAutomaticBasicCreate`, `...BxgyCreate`, `...FreeShippingCreate`, `...AppCreate`.
+  The ORDER class came from `items: all`, not from a class argument.
+- `appliesOnOneTimePurchase` is rejected on a shop without subscriptions.
+- **No cost data exists**: `inventoryItem.unitCost` is null on every product, so margin
+  cannot be checked from the store. Discount history shows 35% twice and 40% once, which is
+  the only evidence that 30% is survivable.
+- **Free shipping has no minimum** — all delivery methods are $0.00 with empty
+  `methodConditions`. At 30% off, the $7.99–$12.99 accessories are the loss risk.
+
+### Theme work (unpublished copy 192172654913, awaiting publish)
+
+- **Hero**: `TRON-Christmas-Desktop.jpg` (3456×1440) and `TRON-Christmas-Mobile.jpg`
+  (1500×1875), headline "Holiday Sale — 30% Off Everything". The old CTA pointed at
+  `tr138-power-bank`, a collection of 2 products that are **both out of stock** — every
+  "Shop Now" click went to an empty shelf. Now points at `all-products`.
+- **Offer bar**: the announcement bar is un-hidden and dark. Note: setting
+  `#xo-announcement-bar { background }` is **not enough** — an inner `.xo-section` paints
+  the brand teal from its colour scheme and must be overridden too. `carousel_width` is
+  capped at **800** by Shopify validation; a longer string wraps to three lines on a phone.
+- **`snippets/tron-holiday.liquid`** is the single source for the sale marker, rendered in
+  the PDP buy box, on product cards and on related-product cards. **Set `holiday_on` to
+  false in that snippet to end the sale everywhere.** It exists because an order-level
+  discount shows nothing on a product page — without it a shopper sees full price while
+  browsing and only meets the sale at checkout.
+- The nav sale pill was tried and **pulled back out**: bound to the first menu item it reads
+  as "Chargers Holiday Sale", and it cost 88px of header width, pushing Support Center into
+  the search field.
+
+### Banner sizes for this theme (measured, not guessed)
+
+`sections/tron-banner.liquid` takes **two** images and derives the band's height from each
+image's own aspect ratio.
+
+| | Export at | Renders |
+|---|---|---|
+| Desktop | **3456 × 1440** (2.4:1) | 1440×600 on a laptop, 1920×800 on a large monitor |
+| Mobile | **1500 × 1875** (4:5) | 390×487 |
+
+Those match the top entries of the section's srcset exactly, so nothing upscales. The image
+is `object-fit: cover` rendered at **110% width** (a deliberate scroll-drift effect), so keep
+nothing important within ~8% of any edge. Desktop text sits left, mobile text sits top.
+
+## Product data notes
+
+- `inventoryItem.unitCost` is null catalogue-wide. There is no margin data in the store.
+- **"Made in China" has been removed from the whole storefront** (2026-11-29) — it was in the
+  `custom.spec_rows` of TR118 and TR118UK and in the descriptions of those two plus TR1N.
+  "Designed by TRON in Chicago, USA." was kept. Shopify's product search index lags several
+  minutes behind these edits; verify against the product record, not the search.
+- The compare table takes the **union** of spec labels across four products, so one
+  richly-specced product used to create ~14 rows of dashes. A row now needs at least two
+  products to answer it (`sections/tron-compare.liquid`, the `pass == 2` test).
+- 2026-10 deprecations hit this session: `ProductVariant.barcode` → `barcodes`,
+  `Collection.ruleSet` → `sources`, `QueryRoot.automaticDiscountNodes`/`codeDiscountNodes` →
+  `discountNodes`, `DiscountAutomaticBasic.discountClass` → `discountClasses`. `QueryRoot.product`
+  takes only `id`, not `handle`.
+- `theme_bash` and `theme_screenshot` are rate-limited and will refuse with
+  `retry_after_seconds: 60`. Batch edits into one script rather than many small calls.
+- **`sed` with `|` as the delimiter silently fails when the replacement contains a Liquid
+  filter pipe.** This broke the related-products section into rendering an empty grid, and it
+  only surfaced because the result was checked in a browser. Use `awk`, or a different
+  delimiter, for anything containing `|`.
