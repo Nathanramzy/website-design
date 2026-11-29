@@ -75,9 +75,19 @@ edits before commit, so look before you save.
 ## Media library
 
 - Mixed images, video, and PDFs (spec sheets, MSDS).
-- **Alt text is complete as of 2026-11-28.** All ~695 media items across the 157
-  active products carry alt text. Don't repeat that sweep — an earlier note here
-  said it was empty everywhere, which was true once and is no longer.
+- **Alt text is broadly present but NOT complete** (corrected 2026-11-29; an earlier note
+  here claimed 100% coverage). The 2026-11-28 sweep filled nearly all of ~695 media items,
+  but an audit found **13 media items across 3 products with an empty alt string**, and
+  **27 media items across 13 products whose alt text describes a different product** —
+  TR36/TR39/TR37 are USB-C wall chargers carrying "Qi 25W Wireless Power Adapter" wording;
+  TR103/TR104 say 43W where the product is 48W; TR124-EU says US Plug; TR118 says UK 3-pin
+  on a US 2-pin. Also TR87 image 7, TR93 images 2–3, TR75 image 6.
+- **Alt text belongs to the File, not the product.** A media file attached to several
+  products carries one alt string shared by all of them, so rewriting it for one product
+  rewrites it everywhere. Check what else a file is attached to before changing its alt.
+  `productUpdateMedia` **does not exist** in this API version — only `productReorderMedia`,
+  `productVariantAppendMedia`, `productVariantDetachMedia`. Use **`fileUpdate`**
+  (`FileUpdateInput`: `id` + `alt`).
 - **Filenames lie.** `Icy_blue_iPhone_with_100W_cable.png` is a MacBook shot;
   `CharcoalchargerwithcenteredTRONlogo.png` is a three-device charging scene.
   Metadata will not tell you what an image shows — look at it.
@@ -184,9 +194,14 @@ Verified and worth knowing:
   No real user matches the sniff (it needs `navigator.platform` "Linux x86_64" while claiming
   macOS/Android). Left in place deliberately: it is vendor code, it affects no shopper, and
   removing it only makes a reported number honest — that is the owner's call.
-- Product images are capped at 700w by the `xo-lazyload` runtime, though masters are
-  1250–4000px. The cap is in minified vendor JS, not Liquid — `snippets/image.liquid` only
-  emits a 100w placeholder. Not patched for that reason.
+- Product images are capped at 700w even though masters are 1250–4000px. **The cap is one
+  line of plain Liquid, not minified vendor JS** (corrected 2026-11-29 — the earlier note
+  here was wrong and that wrongness is why it went unpatched): `window.xoImgDevicePixelRatio
+  = 1.5;` in the head `<script>` of `layout/theme.liquid`. The runtime multiplies the
+  element's CSS width by it to pick a srcset entry, so a ~467px gallery lands on 700w.
+  Raising it is a one-line, reversible edit — measure the resulting request width in a
+  browser rather than assuming, and weigh it against page weight.
+  `snippets/image.liquid` only emits a 100w placeholder and is not the cap.
 - On mobile the inline Add to cart sits at y=861 on an 844px viewport — 17px below the fold.
   The sticky buy bar is correct (it is meant to be hidden until the real button scrolls away);
   the fix is tightening what sits above the gallery, not the bar.
@@ -216,14 +231,26 @@ Verified and worth knowing:
 so it applies before the theme is published).
 
 - **"Holiday Sale — 30% off everything"** — `DiscountAutomaticNode/1970440765761`, 30%,
-  `items: { all: true }`, no end date. Verified firing for anonymous guests: TR52 $16.99 →
-  $11.90, TR90 $63.99 → $44.80, read from `/cart.js`.
-- It **stacks** with "15% Off New Customers". This works only because of a quirk worth
-  remembering: `discountAutomaticBasicCreate` with `customerGets.items = { all: true }`
-  creates an **ORDER**-class discount, while the 15% is **PRODUCT** class. Two discounts of
-  the same class can never combine; one of each can. Both now have the matching
-  `combinesWith` flag set. Shopify applies them sequentially, so the two together are
-  **40.5% off**, not 45%.
+  `items: { all: true }`. **Ends `2027-01-11T05:59:59Z` = Jan 10 2027, 11:59:59pm Chicago**
+  (set 2026-11-29 at the user's instruction; shop `ianaTimezone` is `America/Chicago`).
+  Verified firing for anonymous guests: TR52 $16.99 → $11.90, TR90 $63.99 → $44.80, read
+  from `/cart.js`.
+- It **does NOT stack** with "15% Off New Customers" — the user asked for no stacking on
+  2026-11-29. `combinesWith` is now `{orderDiscounts: false, productDiscounts: false,
+  shippingDiscounts: true}` on **both** discounts, so neither side agrees to combine.
+  Re-verified in a fresh anonymous cart: `/cart.js` shows exactly one
+  `cart_level_discount_application`, "Holiday Sale — 30% off everything", $5.09 on TR52.
+- The quirk that made stacking possible in the first place, worth keeping:
+  `discountAutomaticBasicCreate` with `customerGets.items = { all: true }` creates an
+  **ORDER**-class discount, while the 15% is **PRODUCT** class. Two discounts of the same
+  class can never combine; one of each can — and only if **both** set the matching
+  `combinesWith` flag. When they did combine, Shopify applied them sequentially, so the pair
+  was **40.5% off**, not 45%.
+- The 15% is gated to the segment "customers who haven't purchased" — its `summary` reads
+  "For Customers who haven't purchased customers". `DiscountAutomaticBasic` exposes **no
+  `customerSelection` field**, so that gate is not readable from the discount object; the
+  `summary` string is the only place it shows. It needs a matched, logged-in account, which
+  is why it never fires for a guest.
 - There is **no order-class automatic discount mutation** — the only automatic ones are
   `discountAutomaticBasicCreate`, `...BxgyCreate`, `...FreeShippingCreate`, `...AppCreate`.
   The ORDER class came from `items: all`, not from a class argument.
