@@ -398,6 +398,82 @@ call.
   as "Chargers Holiday Sale", and it cost 88px of header width, pushing Support Center into
   the search field.
 
+### Build pass — 2026-11-30 (theme 192172654913, still awaiting publish)
+
+Shipped and browser-verified:
+
+- **Product page weight 28.86 MB → 4.01 MB.** The product video was downloading *in
+  full, twice* — 24.90 MB of a 28.86 MB page. Two `<video>` elements share one source
+  (gallery thumb + lightbox), and the MP4 is not web-optimised (moov atom not at the
+  front), so `preload="metadata"` pulls the whole file; the tag also carried
+  `fetchpriority: 'high'`. Fixed in `snippets/media.liquid` line 42 →
+  `preload: 'none', fetchpriority: 'low'`. **The real repair is re-encoding the masters
+  with faststart** — that is an upload-side job, not a theme one.
+- **700px image cap lifted.** `window.xoImgDevicePixelRatio` 1.5 → 2 in
+  `layout/theme.liquid`. Images now request up to **1600w** (was hard-capped at 700) and
+  all images on a PDP still total only **0.89 MB** — the cap was costing sharpness for
+  nothing.
+- **Sold-out products no longer advertise 30% off.** `snippets/tron-holiday.liquid` now
+  takes a `prod:` param and renders nothing when `prod.available == false`. All three
+  call sites pass it. 49 of 155 products were showing the marker above a disabled button.
+- **Sale marker moved beside the price.** It sat at y=1088 on a 390×844 phone, 244px
+  below the fold. Now 695. Add to cart stayed above the fold too (746) — the first move
+  pushed it to 859, so the marker is compact on mobile *and* the gallery box was squared
+  (`aspect-ratio: 1/1`, ≤767px): it was a 450px-tall box around a 346px square image, so
+  squaring removed letterbox padding, not image size.
+- **Holiday band on collection pages**, rendered through `tron-holiday.liquid` as
+  `place: 'band'` so the single `holiday_on` switch still kills every trace of the sale.
+- **Honest low-stock counters** — new `snippets/tron-lowstock.liquid`, gated to tracked,
+  buyable stock at ≤25. Shows "Only 9 left" on the Bluetooth receiver, correctly absent
+  on the 1,154-unit cable. Most of this catalogue holds thousands, so an ungated counter
+  would be theatre.
+- **Cart shows the saving** (`cart-totals.liquid`): original struck through + "You save
+  $15.59 with the Holiday Sale". **Empty cart mentions the sale** (`cart-empty.liquid`).
+- **Cart tax line corrected — but not the way the audit said.** The audit called
+  "Tax included" wrong for a US store. It is **right**: this shop is tax-inclusive and
+  the real checkout confirms it ("Including $4.22 in taxes" on a $45.49 total). Only the
+  shipping half was wrong. Now "Tax included. Free US shipping, no minimum."
+- **og:image added.** There was none sitewide, so every shared link previewed blank.
+  Falls back to the Holiday hero. **`file_url` returns a protocol-relative `//` URL** —
+  Facebook rejects those, so it needs `| prepend: 'https:'`.
+- **Second homepage banner is now the Christmas 45W one** (`tron_banner_gift`), using the
+  two images uploaded 2026-11-30, pointing at TR118. The old non-festive `tron_trio`
+  band ("Chargers, 20W to 120W") was removed because it showed the same 45W charger in a
+  non-festive shot from the same series — two near-identical visuals on one page.
+  **Shopify rejects a template whose `sections` contains a key absent from `order`**
+  (`"Section id 'tron_trio' must exist in order"`), so the object had to be deleted, not
+  just unlisted. To restore it:
+  `"tron_trio": {"type":"tron-trio","blocks":{"f_mac":{"type":"feature","settings":{"image":"shopify://shop_images/TRON_Charger_on_Closed_MacBook.png","span":"full","ratio":"wide","backdrop":"#e3f0fe","heading":"Chargers, 20W to 120W","subheading":"","body":"","show_price":false,"button_text":"Shop Chargers","link":"shopify://collections/wall-chargers","overlay":true,"light":false}}},"block_order":["f_mac"],"settings":{"eyebrow":"","heading":""}}`
+
+Store-side, live immediately:
+
+- **"Black Friday" collection → "Holiday Gift Guide"**, handle `black-friday` →
+  `holiday-gift-guide` with `redirectNewHandle: true` (old URL 301s, verified). 31
+  curated products, $8.99–$59.99 — it was the gift guide the sale lacked, already built.
+- **Dead "$100 free magnetic ring" promo deactivated** — ACTIVE since 2025-04-12 with an
+  empty reward list, advertised nowhere, and no website order has ever reached $100.
+  Deactivated (reversible), not deleted.
+
+Not done, and why:
+
+- **Phone number.** The theme already says 847-800-8585 everywhere. The 224 number
+  survives only in `shop.shopAddress.phone` and the CONTACT_INFORMATION / PRIVACY
+  policies — all admin-only. The `(224)` numbers in `sections/tron-locator.liquid` are
+  **third-party stockists'** (BP, Dravd Gas Station, Hanzo Trading) — do not touch them.
+- **POWr script and the GT Standard font are not in the theme.** No `powr` string in
+  layout/snippets/sections, no font files in `assets/`, and the active fonts are
+  Instrument Sans + Inter. Both come from apps or vendor CSS, so they need app-level
+  action, not a theme edit.
+- **"In stock only" filter** — not built. 52 of 158 products are at or below zero.
+- **Mega-menu clipping** — fixed from 1180px up; **still clips at 1142px** by 38px and
+  3px. The overflowing panels are "Cables" (833px wide) and "Braided Cables", which are
+  *not* the last two children, so `nth-last-child(-n+2)` does not reach them. No content
+  or click target is lost — only padding and the rounded corner.
+
+**Do not `grep -r` across the theme without `--include`.** `assets/styles.css` is ~300KB
+on one line; an unfiltered recursive grep either dumps the whole file into context or
+times out. Both happened today.
+
 ### Banner sizes for this theme (measured, not guessed)
 
 `sections/tron-banner.liquid` takes **two** images and derives the band's height from each
