@@ -289,15 +289,19 @@ so it applies before the theme is published).
   (set 2026-11-29 at the user's instruction; shop `ianaTimezone` is `America/Chicago`).
   Verified firing for anonymous guests: TR52 $16.99 → $11.90, TR90 $63.99 → $44.80, read
   from `/cart.js`.
-- It **does NOT stack with "15% Off New Customers" — because the 15% is now EXPIRED**, not
-  because of a flag. Superseded on 2026-11-30; see *The free-gift incident* below for why.
-  - **`DiscountAutomaticNode/1859308421441` ("15% Off New Customers") has `endsAt:
-    2026-11-28T00:00:00Z`, status `EXPIRED`.** To bring it back: `endsAt: null`.
-  - **⚠️ TRIPWIRE: the Holiday Sale's `combinesWith` is now `{orderDiscounts: true,
-    productDiscounts: true, shippingDiscounts: true}`.** So the instant anyone un-expires
-    the 15%, it stacks again at **40.5%** — the thing the user explicitly forbade. If the
-    15% is ever revived while the Holiday Sale runs, set the Holiday Sale's
-    `productDiscounts` back to `false` **in the same change**.
+- **"15% Off New Customers" is ACTIVE and does NOT stack with the Holiday Sale.** Both are
+  true at once, which took two attempts to get right:
+  - **Block the merge from the 15%'s side, not the sale's side.** The 15%
+    (`DiscountAutomaticNode/1859308421441`, PRODUCT class) carries `combinesWith:
+    {orderDiscounts: false, productDiscounts: false, shippingDiscounts: true}`. Since the
+    Holiday Sale is ORDER class and the 15% refuses order discounts, they can never combine
+    — **both sides must agree, so either side can veto.**
+  - The Holiday Sale therefore keeps `combinesWith` **all true**, which is what lets the
+    Section Store free-gift Function run (see *The free-gift incident* below). Blocking from
+    the sale's side instead — `productDiscounts: false` — also stops the 15%, but kills the
+    free gift with it and charges customers for it. **Don't do that.**
+  - **⚠️ The veto now lives on the 15%.** Anyone setting the 15%'s `orderDiscounts` back to
+    `true` re-enables stacking at **40.5%**. That one flag is the whole guard.
 - **Shopify's discount `status` lags a just-passed `endsAt`.** Setting `endsAt` five minutes
   in the past left `status: ACTIVE` and the discount still in `discountNodes(query:
   "status:active")`. A clearly-past date (two days back) flipped it to `EXPIRED` at once.
@@ -342,9 +346,12 @@ live for roughly 27 hours.
   `combinesWith` all true). Creating the sitewide 30% ORDER discount gave Shopify two
   discounts that were not allowed to combine, so it ran the bigger one and dropped the
   Function — and the gift reverted to full price.
-- **Fix applied.** Expired the 15% (it fires on 26 of 38 paid website orders, is advertised
-  nowhere, and is redundant beside a 30% sale), then set the Holiday Sale's `combinesWith`
-  to all-true so the app's Function runs again. Verified at a **real rendered checkout**:
+- **Fix applied.** Set the Holiday Sale's `combinesWith` to all-true so the app's Function
+  runs again, and blocked the 15% from stacking **from the 15%'s own side**
+  (`orderDiscounts: false`) rather than from the sale's. The first attempt expired the 15%
+  outright; the user asked for it back, and moving the veto to the 15% satisfies both —
+  the 15% stays live and still cannot merge with the 30%. Verified at a **real rendered
+  checkout**:
   the line now reads *"Original price $12.99 / Discounted price FREE"* with a `-$12.99`
   "FREE GIFT" row, total back to **$36.40**. Swept four cart sizes: paid product is exactly
   30% off in every one.
