@@ -555,6 +555,50 @@ picks the real srcset entry, clamping it to `xo-width-range`, which **defaults t
 'media'` one). Cards never exceed ~210 CSS px here because the grid sits in a 1360px
 container.
 
+### Support centre rebuilt — 2026-11-30
+
+The owner's words: "it's too much, and it's so ugly." It was a ~9,000px page with a
+product/SKU search over a 38KB JSON index, a product-type picker, a grid of product
+cards, a filterable troubleshooting library of ~60 questions in 9 categories, an orders
+timeline, a shipping table, two more accordion blocks and a warranty walkthrough, all
+above a contact form nobody reached. Now: hero (`TRON_Charger_on_Closed_MacBook.png`,
+copy left over the pale gradient), three contact routes, six links out to the pages that
+already hold the answers, and the form. **8,000px → 2,050px.** Section 982 → 197 lines,
+`tron-support.css` 697 → 194. The index fetch and all search JS are gone.
+
+- The contact form is byte-identical in its field names (`contact[name]`, `[email]`,
+  `[Topic]`, `[Order number]`, `[body]`) so submissions keep landing the same way. The
+  SKU field went with the search that filled it.
+- `templates/page.support-center.json` had 13 blocks (6 `faq`, 7 `topic`) that the new
+  schema no longer declares; the template was rewritten to just the section + settings.
+- Nothing left the site: returns, warranty, shipping, faqs, track-order and where-to-buy
+  are all real published pages and are linked. **If a question only existed in the old
+  library, it is now only on /pages/faqs — that was not audited.**
+
+### Mobile fixes — 2026-11-30
+
+Four, all from the owner's own phone screenshots:
+
+1. **Header icon pill stretched to the screen edge.** `.xo-header__center` is
+   `flex:1 1 auto` + `justify-content:flex-start`, so on a phone the white rounded pill
+   ran 264px from the logo to the right edge with the four icons at its left — the rest
+   read as a blank white box. Now `flex:0 0 auto; width:auto; margin-left:auto` below
+   989px. 264px → 182px.
+2. **Hero button clipped the power banks.** The band takes its height from the mobile
+   image's own 4:5 ratio = 488px at 390 wide. The copy stack ends 222px down (45%) and
+   the products start ~38%. `min-height:640px` on `.tbn:has(.tcd) .tbn__media` drops the
+   button to 34.7%. Scoped with `:has(.tcd)` so only the countdown hero is affected.
+   Note object-position cannot fix this: at 4:5 in a 390-wide box cover crops nothing
+   vertically, so only the box height moves the product down the frame.
+3. **Flagship tiles unreadable.** Overlaid copy works at desktop size; on a phone
+   "Braided Cables" landed on the cable itself. Below 900px the photo and copy stack
+   instead — `.tflag__img` goes `position:relative` with its own 4/3 ratio, the scrim is
+   dropped and both tile variants take ink-on-white type.
+4. **Card swatches sat on the product.** Fine at desktop where the tile is ~180px; on a
+   2-up phone grid the dots landed on the cable. Below 768px `.tsw` goes `position:static`
+   under the photo. Needs `padding-left:5px` — the `is-current` dot draws a 3.5px ring
+   outside its circle and was being clipped flush against the tile edge.
+
 ### Traps hit this session
 
 - **`collection.new-arrivals.json` is a leftover from an older design** — `category-style-1`,
