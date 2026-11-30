@@ -112,11 +112,21 @@ measured, and redesigns can be checked rather than written blind.
 
 Two things that cost time before they were understood:
 
-- The preview URL is `https://52b60f-eb.myshopify.com/<path>?preview_theme_id=<id>`
-  (the `theme_screenshot` result returns it). A browser hit on that URL shows the
-  **last committed** state — `theme_bash` pending edits appear only in `theme_screenshot`.
-  So commit before browser-verifying, or you will "verify" the old theme and conclude
-  your edit failed.
+- **`?preview_theme_id=` alone does NOT work with `curl`** (corrected 2026-11-30 — the
+  earlier note here was wrong and cost real time). `52b60f-eb.myshopify.com/<path>` 301s
+  to `tron-us.com/<path>` and, following that redirect, the preview is **not** applied:
+  you get the live theme and conclude your edit failed. The symptom is a preview response
+  byte-identical to live.
+  **The working method is a cookie jar.** Hit the myshopify domain once to set the preview
+  cookie, then fetch the primary domain with that jar:
+  ```bash
+  curl -s -c pv.jar -o /dev/null -L "https://52b60f-eb.myshopify.com/?preview_theme_id=192172654913"
+  curl -s -b pv.jar -c pv.jar -L "https://tron-us.com/pages/faqs"   # now the unpublished theme
+  ```
+  Pass `-b pv.jar -c pv.jar` on **every** later request or the cookie is lost. In Playwright,
+  load the myshopify preview URL first in the same browser context, then navigate.
+- Either way the browser shows the **last committed** state — `theme_bash` pending edits
+  appear only in `theme_screenshot`. So commit before browser-verifying.
 - `networkidle` never fires on tron-us.com (a Cloudflare challenge host is blocked at the
   egress proxy). Use `domcontentloaded` plus an explicit wait.
 
@@ -225,6 +235,50 @@ Verified and worth knowing:
   destroys translations. `/ar/` now 404s and the alternates are gone. Reverse with
   `shopLocaleUpdate(locale: "ar", shopLocale: { published: true })`.
 
+### Fixed on 2026-11-30
+
+- **Contact address is now `support@tron-us.com`, not `info@`** (user's instruction). Swept
+  to zero across 26 live page types, verified on both the live store and the theme awaiting
+  publish. Changed in three places:
+  - **11 Shopify page bodies** via `pageUpdate` — contact-us, faqs, about-us, support-center,
+    warranty, returns, shipping, certifications, where-to-buy, retailstore, track-order.
+    These are store data, so they went live immediately.
+  - **8 theme files** via one server-side `sed` (40 occurrences) — `sections/tron-support.liquid`,
+    `templates/page.{faqs,order-tracker,returns,support-center,warranty,display-agreement}.json`,
+    `templates/product.json`. Ships with the publish.
+  - **3 SEO meta descriptions** via `metafieldsSet` — contact-us, support-center, returns.
+- **Still `info@`, and ADMIN-ONLY — tell the user, do not retry by API:**
+  - `shop.contactEmail`. There is **no `shopUpdate` mutation** — the only shop-level mutations
+    are `shopLocale*`, `shopPolicyUpdate`, `shopResourceFeedbackCreate`,
+    `shopifyPaymentsPayoutAlternateCurrencyCreate`.
+  - The **CONTACT_INFORMATION, PRIVACY_POLICY and TERMS_OF_SERVICE policies** (4 occurrences).
+    `shopPolicyUpdate` exists in the schema but returns *"Access denied … Required access:
+    `write_legal_policies` access scope."* Confirmed by attempting it, not assumed.
+- **`support@tron-us.com` has NOT been proved to receive mail.** No inbox is testable from
+  here. Every support contact point on the storefront now points at it.
+- **"Summer Sale" is gone from the storefront.** It was never in a theme file and never a
+  page — three store-data objects carried it:
+  - Collection `493386858817` (handle **`sale`**) was titled "Summer Sale" → now **"Holiday Picks"**,
+    with a description that no longer claims these 8 are the only markdowns (false under a
+    sitewide 30%). Handle deliberately **unchanged** so the existing
+    `/pages/memorial-day-sale` → `/collections/sale` 301 and inbound links keep working.
+  - Menu `295862698305` was titled "Summer Sale☀️" → **"Holiday Picks"**, and its one item
+    likewise. Handle left as `summer-sale` in case the theme references it by handle.
+  - The live theme's `bubble_label` nav pill still says "Summer Sale" in cyan `#0fbfff`; the
+    working copy has it as "Holiday Sale" and the pill re-hidden, so publishing clears it.
+  - **`/pages/memorial-day-sale` is `isPublished: false` yet still serves HTTP 200** — because
+    it 301s to `/collections/sale`. An unpublished page is not necessarily an unreachable URL.
+    A Shopify URL redirect only fires on a 404, so you cannot redirect away a URL that
+    already resolves.
+- **⚠️ End-of-sale checklist** (one place, so nothing is left behind in January):
+  1. `holiday_on` → `false` in `snippets/tron-holiday.liquid` (kills every PDP/card marker).
+  2. Rename collection `493386858817` and menu `295862698305` off "Holiday Picks".
+  3. Hero + announcement bar in `templates/index.json` / `sections/header-group.json`.
+  4. The 30% discount expires itself on 2027-01-11T05:59:59Z — no action needed.
+- **ZIP typo fixed**: `about-us` and `templates/page.display-agreement.json` printed
+  **60026** (that is Glenview) as the company ZIP. Everything else says **60062**, which
+  matches 3030 Commercial Ave, Northbrook. Now 60062 everywhere; 5 occurrences, 0 of 60026.
+
 ## Holiday Sale — live from 2026-11-29
 
 **The discount is LIVE on the store right now** (discounts are store-level, not theme-level,
@@ -304,10 +358,22 @@ nothing important within ~8% of any edge. Desktop text sits left, mobile text si
 - The compare table takes the **union** of spec labels across four products, so one
   richly-specced product used to create ~14 rows of dashes. A row now needs at least two
   products to answer it (`sections/tron-compare.liquid`, the `pass == 2` test).
-- 2026-10 deprecations hit this session: `ProductVariant.barcode` → `barcodes`,
-  `Collection.ruleSet` → `sources`, `QueryRoot.automaticDiscountNodes`/`codeDiscountNodes` →
-  `discountNodes`, `DiscountAutomaticBasic.discountClass` → `discountClasses`. `QueryRoot.product`
-  takes only `id`, not `handle`.
+- 2026-10 deprecations and schema changes hit this session: `ProductVariant.barcode` →
+  `barcodes`, `Collection.ruleSet` → `sources`, `QueryRoot.automaticDiscountNodes`/
+  `codeDiscountNodes` → `discountNodes`, `DiscountAutomaticBasic.discountClass` →
+  `discountClasses`, **`collectionUpdate(input:)` → `collectionUpdate(collection:)`**
+  (`CollectionUpdateInput`). `QueryRoot.product` takes only `id`, not `handle`.
+- **`Page` has no `seo` field.** A page's SEO title and meta description are the
+  `global.title_tag` and `global.description_tag` metafields — read them with
+  `page { metafields(namespace: "global") }` and write them with `metafieldsSet`
+  (`type: "single_line_text_field"`). `pageUpdate` will not touch them, so a sweep over page
+  bodies silently leaves the meta description behind; it still renders in `<meta name=
+  "description">`, `og:description` and `twitter:description`, i.e. three hits per page.
+- **`pageUpdate` has no partial-field edit for `body`** — you must send the whole body back.
+  There is no patch-by-substring API, so snapshot the rendered pages first (`curl` them) and
+  diff before/after afterwards; that catches a transcription slip that a length check would
+  miss. Shopify's own per-request `reqid`/`requestId` values differ on every fetch, so filter
+  those out of the diff.
 - `theme_bash` and `theme_screenshot` are rate-limited and will refuse with
   `retry_after_seconds: 60`. Batch edits into one script rather than many small calls.
 - **`sed` with `|` as the delimiter silently fails when the replacement contains a Liquid
