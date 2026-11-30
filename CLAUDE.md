@@ -599,6 +599,63 @@ Four, all from the owner's own phone screenshots:
    under the photo. Needs `padding-left:5px` — the `is-current` dot draws a 3.5px ring
    outside its circle and was being clipped flush against the tile edge.
 
+### Category membership swept — 2026-11-30
+
+The owner spotted TR129 missing from Charging Cables. It was not one product: the
+nav-linked category collections had drifted badly out of step with the catalogue.
+
+**These collections are NOT rule-driven.** They report as `CollectionConditionsSource`
+with `inclusion.conditions: []` and `matchType: null` — i.e. hand-picked lists wearing a
+smart-collection wrapper. Membership only changes when a product is explicitly added.
+`collectionAddProducts` is **deprecated**; use
+`collectionUpdate(collection: {id, sourcesToUpdate: [{condition: {id: <source id>,
+inclusion: {selectionsToAdd: [{productId}]}}}]})`, where the source id comes from
+`collection { sources { ... on CollectionConditionsSource { id } } }`.
+
+Added by tag (`Cable`, `USB-C`, `Lightning`, `USB-A`, `Car Charger`, `Charger`,
+`Audio`/`Earbuds`/`Headphones`), excluding anything also tagged `Car Charger`,
+`Wall Charger` or `Wireless Charger` from the pure-cable lists so chargers did not leak
+into Cables. Nothing was removed, only added:
+
+| Collection | before | after |
+|---|---|---|
+| `charger-cable` Charging Cables (nav) | 41 | 58 |
+| `usb-c-cables` | 14 | 42 |
+| `lightning-cables` | 17 | 27 |
+| `usb-a-cables` | 12 | 22 |
+| `audio` | 12 | 19 |
+| `car-charger` (nav) | 20 | 22 |
+| `power-adapter` Chargers (nav) | 30 | 31 |
+| `charger-stand` Wireless Chargers (nav) | 18 | 19 |
+| `all-products` | 155 | 158 |
+
+All seven of the 100W braided family were missing from both cable collections, and
+TR142B/P/W were not even in All Products. `aux-cables` was already complete.
+
+Watch for: **`car-charger` and `car-chargers` are two separate collections**, both titled
+"Car Chargers", both 20-22 products. The nav points at `car-charger`. Likewise
+`usb-c-cables` vs `usb-c-charging-cables` — only the former is in the nav, and products
+kept landing solely in the latter, which nothing links to. That is the root cause of the
+whole drift.
+
+### New-first ordering — 2026-11-30
+
+`snippets/filters-content.liquid` now runs **three** passes, not two:
+`fresh` (tagged New and buyable) -> `instock` -> `soon`. BEST_SELLING buries a new product
+by definition, since it has no sales: TR132, a 136W car charger with 300 units, sat near
+the bottom of Car Chargers. Now first.
+
+- The test is the **`New` product tag**, not a publish date, so the owner can switch it
+  off. **Remove the tag when a product stops being new** or it heads its category forever.
+- Sold-out products never reach pass 1, so a Coming Soon item can never lead.
+- `New` tag added to TR132, TR127 and TR72 (recent, in stock, previously untagged).
+- **Known wrinkle:** `badge-label` shows "New" for anything in the New Arrivals collection
+  OR published in the last 10 days, which is broader than the tag. So a badged product can
+  render below an unbadged one — e.g. TR125 (published May 2026) is badged because it sits
+  in New Arrivals, but is not tagged, so it does not float. Either tag it, take it out of
+  New Arrivals, or make badge-label tag-only. Not changed, because the owner explicitly
+  asked that everything in New Arrivals carry the badge.
+
 ### Traps hit this session
 
 - **`collection.new-arrivals.json` is a leftover from an older design** — `category-style-1`,
