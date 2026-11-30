@@ -460,6 +460,16 @@ Not done, and why:
   survives only in `shop.shopAddress.phone` and the CONTACT_INFORMATION / PRIVACY
   policies — all admin-only. The `(224)` numbers in `sections/tron-locator.liquid` are
   **third-party stockists'** (BP, Dravd Gas Station, Hanzo Trading) — do not touch them.
+- **The company address is 3030 Commercial Avenue, Northbrook, IL 60062** — confirmed by
+  the owner 2026-11-30. The Waukegan address that the CONTACT_INFORMATION and PRIVACY
+  policies publish as the company address is **2930 Belvidere Road, Waukegan IL 60085**,
+  which is the address of *"Green Bay — Waukegan Bay Inc"*, a retail stockist listed in
+  `sections/tron-locator.liquid` line 83. A stockist's address had been published as the
+  legal company address. Fixed in all five email templates and `.foot.part`; every
+  storefront page already said Northbrook. **The two policies still say Waukegan and are
+  admin-only** (`shopPolicyUpdate` → *"Access denied … Required access:
+  `write_legal_policies`"*, retried and still blocked 2026-11-30).
+  The locator's 11 Waukegan entries are stockists and are correct — never sweep them.
 - **POWr script and the GT Standard font are not in the theme.** No `powr` string in
   layout/snippets/sections, no font files in `assets/`, and the active fonts are
   Instrument Sans + Inter. Both come from apps or vendor CSS, so they need app-level
