@@ -289,11 +289,19 @@ so it applies before the theme is published).
   (set 2026-11-29 at the user's instruction; shop `ianaTimezone` is `America/Chicago`).
   Verified firing for anonymous guests: TR52 $16.99 → $11.90, TR90 $63.99 → $44.80, read
   from `/cart.js`.
-- It **does NOT stack** with "15% Off New Customers" — the user asked for no stacking on
-  2026-11-29. `combinesWith` is now `{orderDiscounts: false, productDiscounts: false,
-  shippingDiscounts: true}` on **both** discounts, so neither side agrees to combine.
-  Re-verified in a fresh anonymous cart: `/cart.js` shows exactly one
-  `cart_level_discount_application`, "Holiday Sale — 30% off everything", $5.09 on TR52.
+- It **does NOT stack with "15% Off New Customers" — because the 15% is now EXPIRED**, not
+  because of a flag. Superseded on 2026-11-30; see *The free-gift incident* below for why.
+  - **`DiscountAutomaticNode/1859308421441` ("15% Off New Customers") has `endsAt:
+    2026-11-28T00:00:00Z`, status `EXPIRED`.** To bring it back: `endsAt: null`.
+  - **⚠️ TRIPWIRE: the Holiday Sale's `combinesWith` is now `{orderDiscounts: true,
+    productDiscounts: true, shippingDiscounts: true}`.** So the instant anyone un-expires
+    the 15%, it stacks again at **40.5%** — the thing the user explicitly forbade. If the
+    15% is ever revived while the Holiday Sale runs, set the Holiday Sale's
+    `productDiscounts` back to `false` **in the same change**.
+- **Shopify's discount `status` lags a just-passed `endsAt`.** Setting `endsAt` five minutes
+  in the past left `status: ACTIVE` and the discount still in `discountNodes(query:
+  "status:active")`. A clearly-past date (two days back) flipped it to `EXPIRED` at once.
+  Never trust a freshly-set expiry — re-read `status` and confirm it left the active list.
 - The quirk that made stacking possible in the first place, worth keeping:
   `discountAutomaticBasicCreate` with `customerGets.items = { all: true }` creates an
   **ORDER**-class discount, while the 15% is **PRODUCT** class. Two discounts of the same
@@ -314,6 +322,55 @@ so it applies before the theme is published).
   the only evidence that 30% is survivable.
 - **Free shipping has no minimum** — all delivery methods are $0.00 with empty
   `methodConditions`. At 30% off, the $7.99–$12.99 accessories are the loss risk.
+
+### The free-gift incident — 2026-11-30
+
+**Customers were being charged for a "free gift".** Found by an audit agent, reproduced and
+root-caused here. No money was actually lost — no completed order carried it — but it was
+live for roughly 27 hours.
+
+- **Symptom.** A shopper adds any product above a threshold (somewhere between $24.99 and
+  $51.99 — TR115 at $24.99 does not trigger it, TR20 at $51.99 does). They then merely
+  *open* `/cart`, and the **Section Store** app fires a second, unprompted
+  `POST /cart/add.js?_section_store_cart=1` adding **TR50N** ($12.99) with the line property
+  `__section_store_card_reward_free_gift`. Nothing on the cart page contains the words
+  "gift", "reward", "free gift" or "bonus" — searched, zero hits. At checkout the line was
+  charged in full: TR20 alone was $36.40, TR20 + phantom gift was **$45.49**, i.e. $9.09
+  taken for an item the shopper never chose and that the app calls a gift.
+- **Cause.** The app zeroes the gift with a **Shopify Function** discount ("Section Store
+  Cart", `DiscountAutomaticApp/1892167745857`, classes `[PRODUCT, ORDER, SHIPPING]`,
+  `combinesWith` all true). Creating the sitewide 30% ORDER discount gave Shopify two
+  discounts that were not allowed to combine, so it ran the bigger one and dropped the
+  Function — and the gift reverted to full price.
+- **Fix applied.** Expired the 15% (it fires on 26 of 38 paid website orders, is advertised
+  nowhere, and is redundant beside a 30% sale), then set the Holiday Sale's `combinesWith`
+  to all-true so the app's Function runs again. Verified at a **real rendered checkout**:
+  the line now reads *"Original price $12.99 / Discounted price FREE"* with a `-$12.99`
+  "FREE GIFT" row, total back to **$36.40**. Swept four cart sizes: paid product is exactly
+  30% off in every one.
+- **What did NOT work, so don't retry it:** setting only `orderDiscounts: true` on the
+  Holiday Sale. The app's discount also carries PRODUCT class, so `productDiscounts: false`
+  still blocked it. Tested at a real checkout — identical $45.49.
+
+Three things this taught that generalise:
+
+1. **`/cart.js` does not show Shopify Function (app) discounts.** They evaluate at
+   **checkout** only. A cart that looks wrong may be right, and vice-versa — the free gift
+   showed `final_line_price: 1299` in `/cart.js` for months while real orders recorded it at
+   `$0.00`. **Verify discount behaviour at a rendered checkout, never from `/cart.js` alone.**
+2. **`curl` cannot see this class of bug at all.** The phantom add is client-side JS, so a
+   `curl` reproduction showed a clean 1-item cart and would have "disproved" a real defect.
+   Use Playwright for anything an app might do.
+3. **Order history is the ground truth for whether a discount ever worked.** Comparing
+   `lineItem.originalTotalSet` against `discountedTotalSet` on past orders proved the gift
+   had always been $0.00, which is what established this as a regression rather than a
+   long-standing misconfiguration.
+
+Still open, related: **"Spend 100$ or more receive free magnetic ring"**
+(`DiscountAutomaticBxgy/1724577448257`) is ACTIVE since 2025-04-12 with **an empty reward
+product list** and `combinesWith` all false. It gives nothing, is advertised nowhere, and no
+retail website order has ever reached $100. Worth deactivating; left alone as a merchandising
+call.
 
 ### Theme work (unpublished copy 192172654913, awaiting publish)
 
@@ -362,7 +419,11 @@ nothing important within ~8% of any edge. Desktop text sits left, mobile text si
   `barcodes`, `Collection.ruleSet` → `sources`, `QueryRoot.automaticDiscountNodes`/
   `codeDiscountNodes` → `discountNodes`, `DiscountAutomaticBasic.discountClass` →
   `discountClasses`, **`collectionUpdate(input:)` → `collectionUpdate(collection:)`**
-  (`CollectionUpdateInput`). `QueryRoot.product` takes only `id`, not `handle`.
+  (`CollectionUpdateInput`), `Order.channelInformation` → `attribution`,
+  `Product.publishedOnCurrentPublication` → `publishedOnPublication`. `QueryRoot.product`
+  takes only `id`, not `handle`. `DiscountAutomaticBasicUpdatePayload.automaticDiscountNode`
+  is a `DiscountAutomaticNode`, which has **no `discount` field** — read the discount back
+  with a separate `discountNode(id:)` query instead.
 - **`Page` has no `seo` field.** A page's SEO title and meta description are the
   `global.title_tag` and `global.description_tag` metafields — read them with
   `page { metafields(namespace: "global") }` and write them with `metafieldsSet`
