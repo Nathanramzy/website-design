@@ -484,6 +484,90 @@ Not done, and why:
 on one line; an unfiltered recursive grep either dumps the whole file into context or
 times out. Both happened today.
 
+### Build pass — 2026-11-30 evening (theme 192172654913, still awaiting publish)
+
+**Collection pages rebuilt around a left filter rail** (the owner's ask: "go look at
+Belkin.com and Anker.com"). `filter_type` was `"horizontal"` on all 17 collection/search
+templates even though the section's own schema default is `"vertical"` — flipping it was
+the whole layout change. `sections/main-collection.liquid` already supported it.
+
+- **Search & Discovery has only Availability and Price enabled**, and that is an admin
+  setting no API can reach. **But Shopify's legacy tag filtering works on every store with
+  no app config**: `/collections/braided-cables/100w-and-up` really does filter
+  server-side with correct pagination (verified: 24 cards → 8), and tags stack with `+`
+  (`/100w-and-up+digital-display`). `snippets/tron-facets.liquid` builds filter groups
+  from `collection.all_tags` on that mechanism. A group renders only when ≥2 of its
+  candidate tags exist in the collection, which is what keeps "Product type: Cable" out of
+  the cables category. SKU tags (TR52…) and workflow tags (New, Coming Soon) are never
+  candidates. Caveat: adding a tag drops any Availability/Price selection, because Liquid
+  cannot read the raw query string.
+- Rail also carries a gift-guide card, a support prompt and a trust list (`place: 'rail'`
+  in tron-holiday). On ≤899px the five groups collapse to one horizontal chip row —
+  stacked, they pushed the first product 240px down a 390px screen.
+- **Do NOT make the rail sticky.** Tried `position:sticky` + `max-height:calc(100vh-104px)`
+  + `overflow-y:auto`; on a 900px laptop that hid the last three groups behind a second
+  scrollbar and made them vanish entirely from full-page renders. Anker and Belkin both
+  let their rails scroll with the page. `align-self:start` only, so the column does not
+  stretch to the grid's height.
+
+**Card changes the owner asked for, in order (each one reversed the last — read this
+before redesigning the card again):**
+1. Anker-style corner "$3 OFF" money flags were built, then **rejected** — "no dont copy
+   anker remove the 3$ off shit". Gone.
+2. The filled red "Holiday Sale · 30% off" pill was then **rejected** — "the huge red thing
+   … so ugly remove it. I like the old one. It's just like text". It is now plain red 12px
+   text, no box. That is the approved state.
+3. Colour swatches moved onto the photo, bottom-left. **Explicitly approved**: "I love the
+   swatches. It looks perfect." The theme's own `.xo-product-card__variants` row printed
+   one meaningless dot under the price and is hidden via `:has()`.
+4. A Holiday promo cell sits in the grid at in-stock position 7 (the "little Black Friday
+   thing"). Its photo is `Festive_TRON_Chargers_on_a_Snowy_Laptop.png`, square on top with
+   copy beneath — an overlay crop of a 4:5 banner into a narrow cell showed only the
+   Christmas tree, and the owner called that out.
+5. Countdown moved **above** the hero button; below it, it landed over pine and baubles.
+
+**`badge-label` now follows the New arrivals collection**, not just a 10-day publish
+window. The home page row badged 2 of its own 5 products before. Uses
+`product.collections`; TTFB measured at 68–83ms across collection pages afterwards, so
+Shopify edge-caches it and the lookup costs nothing at scale.
+
+**Review numbers were still leaking.** `sections/tron-compare.liquid` and
+`sections/tron-related.liquid` both printed "4.87 (15)" star blocks on every PDP that drew
+them — 115 of 158 active products carry `reviews.rating_count`. Both removed. The
+`aggregateRating` in `snippets/tron-schema.liquid` is **left in place deliberately**: it is
+JSON-LD for Google rich results, invisible on the page.
+
+**Collection pages now show 48 products, not 24** (`templates/collection.json`; the section
+schema's max was raised 24 → 64). The grid's two-pass loop floats buyable products above
+unavailable ones but only *within a page*, because Shopify paginates first. New Arrivals
+went from 1 buyable tile on page one to 17; Braided Cables 29; All Products 43.
+
+**Product-card thumbnails were fetching 800w into a 118px box** — 84 images, 5.23MB on one
+collection page. `snippets/image.liquid` emits only a 100w placeholder and the runtime
+picks the real srcset entry, clamping it to `xo-width-range`, which **defaults to
+`[200, 1920]`** when absent. `snippets/product-image.liquid` now passes
+`width_range: '[200, 400]'` on all four of its `render 'image'` calls (not the `render
+'media'` one). Cards never exceed ~210 CSS px here because the grid sits in a 1360px
+container.
+
+### Traps hit this session
+
+- **`collection.new-arrivals.json` is a leftover from an older design** — `category-style-1`,
+  `main-page-heading-style-2`, `service` blocks, and **no `tron-collection-head`**, so no
+  breadcrumb, H1, description or trust strip. Setting the collection's `templateSuffix` to
+  `new-arrivals` stripped the header off the **live** page; reverted within a minute. The
+  same stale template exists in the published theme. Do not point anything at it.
+- **Changing a collection's `sortOrder` to BEST_SELLING "fixes" a sold-out shelf dishonestly.**
+  On New Arrivals it put an April-2025 cable first. Reverted to CREATED_DESC.
+- **Cloudflare rate-limits aggressive automation**: driving tron-us.com hard in Playwright
+  (plus parallel audit agents) returns **HTTP 429 and a "Just a moment..." challenge**, and
+  every DOM probe then reads zero. If a probe suddenly reports no cards and no images,
+  check `document.title` for "Just a moment" before believing the page is broken.
+- **`sed` with `|` as the delimiter broke a Liquid filter pipe again** — it mangled the
+  tile's `assign … | file_img_url` line into gibberish. This is the second time. Use awk.
+- A line-range `sed` delete to remove one CSS block silently ate 54 lines of neighbouring
+  rules. Verify a deletion by grepping for the selectors that should survive.
+
 ### Banner sizes for this theme (measured, not guessed)
 
 `sections/tron-banner.liquid` takes **two** images and derives the band's height from each
