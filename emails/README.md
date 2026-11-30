@@ -1,6 +1,6 @@
 # TRON — marketing emails
 
-Four emails, built 2026-11-28. Every factual claim in them is checked against the
+Five emails. Four built 2026-11-28, the Holiday Sale broadcast added 2026-11-29. Every factual claim in them is checked against the
 store's own policies, not assumed:
 
 - **Free shipping on every order** — verified; all standard shipping zones are $0.
@@ -20,6 +20,7 @@ No invented specs, no review counts, no award or certification language.
 | `02-welcome.html` | New subscriber welcome | Shopify Email campaign — rebuild in the editor, or paste into any ESP that takes HTML. |
 | `03-winback.html` | Lapsed subscribers | Same. Carries the real code `WELCOMEBACK15`. |
 | `04-replace-your-cable.html` | Post-purchase cable nudge | Same. |
+| `05-holiday-sale.html` | Holiday Sale broadcast — 30% off everything, ends Jan 10 | Same. One-off send, not an automation. No code needed: the 30% is automatic. |
 
 ## One important limitation
 
