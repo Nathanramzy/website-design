@@ -525,6 +525,11 @@ before redesigning the card again):**
    copy beneath — an overlay crop of a 4:5 banner into a narrow cell showed only the
    Christmas tree, and the owner called that out.
 5. Countdown moved **above** the hero button; below it, it landed over pine and baubles.
+   Then restyled: it stays frameless, but the label now sits on its own line, the digits
+   are 30px at full opacity with a soft halo instead of 22px at 75%, hairline dividers
+   replace any container, and spacing is even either side. Note `.tcd ~ .tbn__btn`, not
+   `+` — `tron-countdown.liquid` emits its `<script>` between the timer and the button,
+   so an adjacent-sibling rule silently never matches.
 
 **`badge-label` now follows the New arrivals collection**, not just a 10-day publish
 window. The home page row badged 2 of its own 5 products before. Uses
