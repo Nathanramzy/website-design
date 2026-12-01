@@ -1,49 +1,58 @@
-# Wholesale application form
+# Wholesale application form — Tron Wholesale password page
 
-For the wholesale store's **password page** — the form sits below the existing
-content, so a retailer who does not have the password can still apply.
+Store: **Tron Wholesale**, theme **Refresh**, password template already carries a
+**Custom Liquid** section. That section is the install point — no theme files are
+edited.
 
-## Files
+## Install
 
-| File | Goes to |
-|---|---|
-| `sections/wholesale-apply.liquid` | the theme's `sections/` |
-| `assets/wholesale-apply.css` | the theme's `assets/` |
+Paste `custom-liquid-paste.liquid` into the Custom Liquid section on the password
+template, below the password form. Save, then preview.
 
-The section then needs adding to `templates/password.json` (or to
-`layout/password.liquid` for a non-OS-2.0 theme), and the stylesheet linking
-from `layout/password.liquid`.
+## Why it is hand-written HTML, not `{% form 'contact' %}`
 
-## Fields
+Shopify's docs list what a password template may contain: the password message,
+the password form (`form 'storefront_password'`) and the email sign-up form
+(`form 'customer'`). **`contact` is not on that list, and is not stated as
+unsupported either** — checked 2026-12-01 against
+shopify.dev/docs/storefronts/themes/architecture/templates/password.
 
-`I am a` (Retailer / Distributor), First name, Last name, Company, Email,
-Phone number. All required.
+So relying on the tag would be a guess. The block instead writes the same POST by
+hand: `<form method="post" action="/contact">` with `form_type=contact` and
+`utf8`, which is exactly what the tag emits. That removes the dependency on the
+tag being available in this context.
 
-The field names are what the recipient reads in the email, so they are written
-as plain labels, not slugs. `contact[email]` is Shopify's reserved name and
-becomes the reply-to address.
+**Still unverified:** whether Shopify accepts a POST to `/contact` while the store
+is in private mode. No doc states it either way. This has to be settled with one
+real submission.
 
 ## Where submissions go
 
-Shopify's contact form posts to the store's own contact email. **There is no
-per-form recipient in Liquid.** The destination is set in
-**Settings → Store details → Contact email**, and for this store that is to be
-`deaary@yahoo.com` (spelling confirmed with the owner 2026-12-01).
+The store's contact email — **Settings → Store details**. There is no per-form
+recipient in Liquid. Set it to `deaary@yahoo.com` (spelling confirmed with the
+owner 2026-12-01). It moves every contact form on the store, which is acceptable
+on a wholesale-only store.
 
-Changing it moves *every* contact form on that store, which is fine on a
-wholesale-only store and is why this route was chosen over installing an app.
+## Fields
 
-## Still to verify on the live theme
+`I am a` (Retailer / Distributor), First name, Last name, Company, Email, Phone
+number, plus a hidden `Source` of "Wholesale password page". All visible fields
+required. Field names are written as readable labels because Shopify prints
+`contact[...]` names verbatim in the notification email.
 
-- That `{% form 'contact' %}` renders inside the password page on this theme.
-  The password page is a restricted context and not every theme exposes it.
-- That a submission with no `contact[body]` field is accepted and lists the
-  custom fields in the email.
+## Colours
 
-Both need the store connected; neither is assumed here.
+Sampled from the live page, not guessed: background `#181818`, navy bands
+`#081848`, mint `#00dfc4`.
 
 ## Checked
 
-Rendered at 1280px and 390px from a faithful mock of the Liquid output:
-no horizontal overflow at 390px, radio faces 56px tall, inputs 52px, button
-56px, input font-size 16px so iOS does not zoom on focus.
+Rendered at 1280px and 390px against a rebuild of the real password page. No
+horizontal overflow at 390px. Radio faces 54px, inputs 52px, button 56px, input
+font-size 16px so iOS does not zoom on focus.
+
+## Not used
+
+`sections/wholesale-apply.liquid` and `assets/wholesale-apply.css` were the first
+attempt, for a theme where section files can be added. Kept in case the install
+route changes; the Custom Liquid block is the one to use.
