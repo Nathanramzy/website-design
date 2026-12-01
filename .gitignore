@@ -3,3 +3,7 @@ __pycache__/
 .DS_Store
 node_modules/
 .claude/settings.local.json
+
+# Generated artifact preview of the Holiday Sale email (images base64-inlined).
+# Rebuilt on demand; the sendable file is emails/05-holiday-sale.html.
+emails/.preview-*.html
