@@ -1,4 +1,4 @@
-# Wholesale application form — Tron Wholesale password page
+# Tron Wholesale password page — one Custom Liquid block
 
 Store: **Tron Wholesale**, theme **Refresh**, password template already carries a
 **Custom Liquid** section. That section is the install point — no theme files are
@@ -7,7 +7,29 @@ edited.
 ## Install
 
 Paste `custom-liquid-paste.liquid` into the Custom Liquid section on the password
-template, below the password form. Save, then preview.
+template. It now carries **both** forms — the password gate and the wholesale
+application — so the theme's own password section should be hidden or removed,
+or the password box appears twice.
+
+## The password form
+
+Rebuilt from the owner's own markup, in the same light palette as the wholesale
+form. Two things were added that the original lacked:
+
+- `{% if form.errors %}` — a wrong password previously failed silently.
+- `required` on the password input, and a visually-hidden `<label>`, since the
+  original had a placeholder and no label.
+
+The copy, the phone number and the `sms:` link are unchanged.
+
+## Repainting the page
+
+The theme paints this page from a dark colour scheme. Rather than guess at theme
+class names, the script walks up from this block's own wrapper and clears each
+ancestor's background. Deleting the block restores the page exactly.
+
+Font is `'Josefin Sans'` with fallbacks, matching what the owner's password form
+already specified.
 
 ## Why it is hand-written HTML, not `{% form 'contact' %}`
 

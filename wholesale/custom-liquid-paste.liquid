@@ -1,46 +1,69 @@
 {%- comment -%}
-  TRON Wholesale — application form for the password page.
-  Paste into the password template's Custom Liquid section.
+  TRON Wholesale — the whole password page in one Custom Liquid block:
+  the password form, then the wholesale application form, both light.
 
-  Light panel under the dark password box, so it reads as its own thing.
+  The password form uses {% form 'storefront_password' %}, which Shopify
+  documents as available on the password template. The wholesale form posts to
+  /contact by hand instead of through {% form 'contact' %}: contact is not on
+  the documented list of what a password template may contain, so the tag would
+  be a guess, while form_type=contact and utf8 are all the endpoint needs.
 
-  Posts straight to /contact as plain HTML rather than through
-  {% form 'contact' %}. Shopify's docs do not confirm the contact form tag is
-  available in the password-page context; form_type=contact and utf8 are all
-  the endpoint needs, so writing the POST by hand removes that dependency.
+  The theme paints this page with a dark colour scheme. The script at the
+  bottom whitens only this block's own ancestors, so nothing is targeted by a
+  guessed class name. Delete the block and the page returns to how it was.
 {%- endcomment -%}
 
 <style>
-  .twa{
+  .twp{
     --ink:#111418; --muted:#5b6670; --line:#dfe4e7; --field:#ffffff;
     --accent:#2a9fb4; --bg:#ffffff;
-    box-sizing:border-box; background:var(--bg); color:var(--ink);
-    padding:72px 20px 88px; margin:0;
-    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+    box-sizing:border-box; background:var(--bg); color:var(--ink); margin:0;
+    font-family:'Josefin Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
     -webkit-font-smoothing:antialiased;
   }
-  .twa *,.twa *::before,.twa *::after{box-sizing:border-box;}
-  .twa__inner{max-width:560px;margin:0 auto;}
+  .twp *,.twp *::before,.twp *::after{box-sizing:border-box;}
 
+  /* ---------- password ---------- */
+  .twp__gate{max-width:420px;margin:0 auto;padding:76px 20px 0;text-align:center;}
+  .twp__gate-title{
+    margin:0 0 28px;font-size:28px;line-height:34px;font-weight:700;
+    letter-spacing:-.4px;color:var(--ink);
+  }
+  .twp__err{
+    margin:0 0 18px;padding:13px 16px;border-radius:8px;text-align:left;
+    background:#fdecee;border:1px solid #f3c2c8;color:#8a1f2b;
+    font-size:14px;line-height:21px;
+  }
+  .twp__gate-help{margin:16px 0 0;font-size:14px;line-height:21px;color:var(--muted);}
+  .twp__gate-help a{color:var(--accent);font-weight:600;}
+
+  /* ---------- divider ---------- */
+  .twp__rule{
+    max-width:560px;margin:64px auto 0;height:1px;border:0;
+    background:linear-gradient(90deg,transparent,var(--line) 22%,var(--line) 78%,transparent);
+  }
+
+  /* ---------- wholesale form ---------- */
+  .twa{padding:64px 20px 88px;margin:0;}
+  .twa__inner{max-width:560px;margin:0 auto;}
   .twa__eyebrow{
     margin:0 0 12px;font-size:11px;line-height:15px;font-weight:700;
     letter-spacing:.2em;text-transform:uppercase;color:var(--accent);text-align:center;
   }
   .twa__title{
     margin:0 auto 40px;font-size:30px;line-height:38px;font-weight:700;
-    letter-spacing:-.5px;color:var(--ink);text-align:center;max-width:16ch;
+    letter-spacing:-.5px;color:var(--ink);text-align:center;max-width:22ch;
   }
-
   .twa__label{
     display:block;margin:0 0 7px;font-size:12px;line-height:16px;font-weight:600;
-    letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+    letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;
   }
-
   .twa__grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
   .twa__f{min-width:0;}
   .twa__f--wide{grid-column:1 / -1;}
 
-  .twa__input,.twa__select{
+  /* shared field styling, password input included */
+  .twp__input,.twa__input,.twa__select{
     display:block;width:100%;min-height:52px;padding:14px 15px;
     border:1.5px solid var(--line);border-radius:8px;
     background:var(--field);color:var(--ink);
@@ -48,30 +71,33 @@
     transition:border-color .14s ease,box-shadow .14s ease;
     appearance:none;-webkit-appearance:none;
   }
-  .twa__input:hover,.twa__select:hover{border-color:#b9c2c7;}
-  .twa__input:focus,.twa__select:focus{
+  .twp__input::placeholder{color:#9aa4ab;}
+  .twp__input:hover,.twa__input:hover,.twa__select:hover{border-color:#b9c2c7;}
+  .twp__input:focus,.twa__input:focus,.twa__select:focus{
     outline:none;border-color:var(--accent);caret-color:var(--accent);
     box-shadow:0 0 0 3px rgba(42,159,180,.2);
   }
 
-  /* the chevron, drawn inline so it needs no asset and follows the text colour */
+  /* chevron drawn inline, so it needs no uploaded asset */
   .twa__select{
     padding-right:44px;cursor:pointer;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' fill='none' stroke='%235b6670' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:right 16px center;
   }
-  .twa__select:invalid{color:#8a949c;}   /* grey while the placeholder is selected */
+  .twa__select:invalid{color:#8a949c;}   /* grey while the placeholder is showing */
   .twa__select option{color:var(--ink);}
 
-  .twa__submit{
-    display:block;width:100%;margin:30px 0 0;min-height:56px;padding:16px 28px;
+  .twp__btn,.twa__submit{
+    display:block;width:100%;min-height:56px;padding:16px 28px;
     border:0;border-radius:8px;cursor:pointer;background:var(--ink);color:#ffffff;
     font-family:inherit;font-size:16px;font-weight:600;letter-spacing:.01em;
     transition:opacity .14s ease,transform .06s ease;
   }
-  .twa__submit:hover{opacity:.9;}
-  .twa__submit:active{transform:translateY(1px);}
-  .twa__submit:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+  .twp__btn{margin:14px 0 0;}
+  .twa__submit{margin:30px 0 0;}
+  .twp__btn:hover,.twa__submit:hover{opacity:.9;}
+  .twp__btn:active,.twa__submit:active{transform:translateY(1px);}
+  .twp__btn:focus-visible,.twa__submit:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
 
   .twa__note{margin:16px 0 0;font-size:12px;line-height:19px;color:#8a949c;text-align:center;}
 
@@ -85,82 +111,121 @@
   .twa.is-done .twa__title{display:none;}
 
   @media (max-width:719px){
-    .twa{padding:52px 16px 64px;}
-    .twa__title{font-size:25px;line-height:32px;letter-spacing:-.3px;margin-bottom:32px;max-width:20ch;}
+    .twp__gate{padding:56px 16px 0;}
+    .twp__gate-title{font-size:24px;line-height:30px;}
+    .twp__rule{margin-top:52px;}
+    .twa{padding:48px 16px 64px;}
+    .twa__title{font-size:25px;line-height:32px;letter-spacing:-.3px;margin-bottom:32px;max-width:24ch;}
     .twa__grid{grid-template-columns:1fr;gap:15px;}
     .twa__done h3{font-size:22px;line-height:28px;}
   }
-  @media (prefers-reduced-motion:reduce){ .twa *{transition:none !important;} }
+  @media (prefers-reduced-motion:reduce){ .twp *{transition:none !important;} }
 </style>
 
-<section class="twa" id="wholesale-apply" aria-labelledby="twa-title">
-  <div class="twa__inner">
+<div class="twp" id="twp-page">
 
-    <p class="twa__eyebrow">Wholesale</p>
-    <h2 class="twa__title" id="twa-title">For pricing and orders, fill out this form</h2>
+  <div class="twp__gate">
+    <h2 class="twp__gate-title">&#128272; Enter Password</h2>
 
-    <div class="twa__done" role="status" aria-live="polite">
-      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
-        <circle cx="22" cy="22" r="20.5" fill="none" stroke="currentColor" stroke-width="2"/>
-        <path d="M13.5 22.5l6 6L31 16" fill="none" stroke="currentColor" stroke-width="2.5"
-              stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <h3>Thank you</h3>
-      <p>We have your details and will be in touch shortly.</p>
-    </div>
+    {%- form 'storefront_password' -%}
+      {%- if form.errors -%}
+        <p class="twp__err" role="alert">That password is not right. Check it and try again.</p>
+      {%- endif -%}
 
-    <form class="twa__form" method="post" action="/contact" accept-charset="UTF-8">
-      <input type="hidden" name="form_type" value="contact">
-      <input type="hidden" name="utf8" value="&#10003;">
-      <input type="hidden" name="contact[Source]" value="Wholesale password page">
+      <label class="visually-hidden" for="twp-password" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">Password</label>
+      <input class="twp__input" id="twp-password" type="password" name="password"
+             placeholder="Enter your access password" autocomplete="current-password" required>
 
-      <div class="twa__grid">
-        <div class="twa__f twa__f--wide">
-          <label class="twa__label" for="twa-type">I am a</label>
-          <select class="twa__select" id="twa-type" name="contact[I am a]" required>
-            <option value="" disabled selected>Select one</option>
-            <option value="Retailer">Retailer</option>
-            <option value="Distributor">Distributor</option>
-          </select>
-        </div>
+      <button class="twp__btn" name="commit" type="submit">Unlock Store</button>
 
-        <div class="twa__f">
-          <label class="twa__label" for="twa-first">First name</label>
-          <input class="twa__input" id="twa-first" type="text" name="contact[First name]"
-                 autocomplete="given-name" required>
-        </div>
-        <div class="twa__f">
-          <label class="twa__label" for="twa-last">Last name</label>
-          <input class="twa__input" id="twa-last" type="text" name="contact[Last name]"
-                 autocomplete="family-name" required>
-        </div>
-        <div class="twa__f twa__f--wide">
-          <label class="twa__label" for="twa-co">Company name</label>
-          <input class="twa__input" id="twa-co" type="text" name="contact[Company]"
-                 autocomplete="organization" required>
-        </div>
-        <div class="twa__f">
-          <label class="twa__label" for="twa-email">Email</label>
-          <input class="twa__input" id="twa-email" type="email" name="contact[email]"
-                 autocomplete="email" autocapitalize="off" spellcheck="false" required>
-        </div>
-        <div class="twa__f">
-          <label class="twa__label" for="twa-tel">Phone number</label>
-          <input class="twa__input" id="twa-tel" type="tel" name="contact[Phone number]"
-                 autocomplete="tel" inputmode="tel" required>
-        </div>
+      <p class="twp__gate-help">
+        For help or password, text <a href="sms:8478008585">847-800-8585</a>
+      </p>
+    {%- endform -%}
+  </div>
+
+  <hr class="twp__rule">
+
+  <section class="twa" id="wholesale-apply" aria-labelledby="twa-title">
+    <div class="twa__inner">
+
+      <p class="twa__eyebrow">Wholesale</p>
+      <h2 class="twa__title" id="twa-title">For pricing and orders, fill out this form</h2>
+
+      <div class="twa__done" role="status" aria-live="polite">
+        <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+          <circle cx="22" cy="22" r="20.5" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M13.5 22.5l6 6L31 16" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3>Thank you</h3>
+        <p>We have your details and will be in touch shortly.</p>
       </div>
 
-      <button class="twa__submit" type="submit">Submit</button>
-      <p class="twa__note">We only use these details to contact you about a wholesale account.</p>
-    </form>
+      <form class="twa__form" method="post" action="/contact" accept-charset="UTF-8">
+        <input type="hidden" name="form_type" value="contact">
+        <input type="hidden" name="utf8" value="&#10003;">
+        <input type="hidden" name="contact[Source]" value="Wholesale password page">
 
-  </div>
-</section>
+        <div class="twa__grid">
+          <div class="twa__f twa__f--wide">
+            <label class="twa__label" for="twa-type">I am a</label>
+            <select class="twa__select" id="twa-type" name="contact[I am a]" required>
+              <option value="" disabled selected>Select one</option>
+              <option value="Retailer">Retailer</option>
+              <option value="Distributor">Distributor</option>
+            </select>
+          </div>
+
+          <div class="twa__f">
+            <label class="twa__label" for="twa-first">First name</label>
+            <input class="twa__input" id="twa-first" type="text" name="contact[First name]"
+                   autocomplete="given-name" required>
+          </div>
+          <div class="twa__f">
+            <label class="twa__label" for="twa-last">Last name</label>
+            <input class="twa__input" id="twa-last" type="text" name="contact[Last name]"
+                   autocomplete="family-name" required>
+          </div>
+          <div class="twa__f twa__f--wide">
+            <label class="twa__label" for="twa-co">Company name</label>
+            <input class="twa__input" id="twa-co" type="text" name="contact[Company]"
+                   autocomplete="organization" required>
+          </div>
+          <div class="twa__f">
+            <label class="twa__label" for="twa-email">Email</label>
+            <input class="twa__input" id="twa-email" type="email" name="contact[email]"
+                   autocomplete="email" autocapitalize="off" spellcheck="false" required>
+          </div>
+          <div class="twa__f">
+            <label class="twa__label" for="twa-tel">Phone number</label>
+            <input class="twa__input" id="twa-tel" type="tel" name="contact[Phone number]"
+                   autocomplete="tel" inputmode="tel" required>
+          </div>
+        </div>
+
+        <button class="twa__submit" type="submit">Submit</button>
+        <p class="twa__note">We only use these details to contact you about a wholesale account.</p>
+      </form>
+
+    </div>
+  </section>
+</div>
 
 <script>
-  // Shopify returns the visitor with ?contact_posted=true after a successful post.
   (function () {
+    var root = document.getElementById('twp-page');
+    if (!root) return;
+
+    // The theme paints the page dark from its colour scheme. Walk up from this
+    // block and clear each ancestor, rather than guessing at theme class names.
+    for (var n = root.parentElement; n && n !== document.documentElement; n = n.parentElement) {
+      n.style.backgroundColor = '#ffffff';
+      n.style.backgroundImage = 'none';
+    }
+    document.documentElement.style.backgroundColor = '#ffffff';
+
+    // Shopify returns the visitor with ?contact_posted=true after a good post.
     var p = new URLSearchParams(window.location.search);
     if (p.get('contact_posted') !== 'true') return;
     var el = document.getElementById('wholesale-apply');
