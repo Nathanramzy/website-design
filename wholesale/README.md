@@ -35,20 +35,23 @@ on a wholesale-only store.
 
 ## Fields
 
-`I am a` (Retailer / Distributor), First name, Last name, Company, Email, Phone
-number, plus a hidden `Source` of "Wholesale password page". All visible fields
-required. Field names are written as readable labels because Shopify prints
+`I am a` (a select: Retailer / Distributor), First name, Last name, Company,
+Email, Phone number, plus a hidden `Source` of "Wholesale password page". All
+visible fields required. The select starts on a disabled placeholder so
+`required` actually bites and nobody submits an unset type. Field names are written as readable labels because Shopify prints
 `contact[...]` names verbatim in the notification email.
 
 ## Colours
 
-Sampled from the live page, not guessed: background `#181818`, navy bands
-`#081848`, mint `#00dfc4`.
+A white panel under the dark password block, at the owner's request. Ink
+`#111418`, muted `#5b6670`, hairline `#dfe4e7`, accent `#2a9fb4`, dark submit
+button. The dark version that matched the page's own `#181818`/`#00dfc4` was
+built first and rejected.
 
 ## Checked
 
 Rendered at 1280px and 390px against a rebuild of the real password page. No
-horizontal overflow at 390px. Radio faces 54px, inputs 52px, button 56px, input
+horizontal overflow at 390px. Select and inputs 52px, button 56px, input
 font-size 16px so iOS does not zoom on focus.
 
 ## Not used
