@@ -1,0 +1,132 @@
+/* Wholesale application form.
+   Self-contained: every rule is scoped to .wsa so it cannot disturb the
+   password page above it, and it inherits nothing from the theme. */
+
+.wsa{
+  --wsa-ink:#111418;
+  --wsa-muted:#5b6670;
+  --wsa-line:#dfe4e7;
+  --wsa-bg:#ffffff;
+  --wsa-field:#ffffff;
+  --wsa-accent:#2a9fb4;
+  --wsa-accent-ink:#ffffff;
+  --wsa-btn:#111418;
+
+  box-sizing:border-box;
+  background:var(--wsa-bg);
+  color:var(--wsa-ink);
+  padding:72px 16px 88px;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wsa *,.wsa *::before,.wsa *::after{box-sizing:border-box;}
+
+.wsa__inner{max-width:640px;margin:0 auto;}
+
+/* ---- heading ---- */
+.wsa__head{margin:0 0 36px;}
+.wsa__eyebrow{
+  margin:0 0 10px;font-size:12px;line-height:16px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--wsa-accent);
+}
+.wsa__title{
+  margin:0;font-size:34px;line-height:40px;font-weight:700;
+  letter-spacing:-.8px;color:var(--wsa-ink);
+}
+.wsa__sub{margin:14px 0 0;font-size:16px;line-height:25px;color:var(--wsa-muted);max-width:52ch;}
+
+/* ---- errors ---- */
+.wsa__err{
+  margin:0 0 24px;padding:16px 18px;border-radius:10px;
+  background:#fdecee;border:1px solid #f3c2c8;color:#8a1f2b;
+  font-size:14px;line-height:21px;
+}
+.wsa__err strong{display:block;margin-bottom:6px;}
+.wsa__err ul{margin:0;padding-left:18px;}
+
+/* ---- retailer / distributor ---- */
+.wsa__choice{border:0;padding:0;margin:0 0 28px;min-width:0;}
+.wsa__legend{
+  padding:0;margin:0 0 10px;font-size:13px;line-height:18px;
+  font-weight:600;color:var(--wsa-ink);
+}
+.wsa__opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.wsa__opt{position:relative;display:block;cursor:pointer;}
+.wsa__opt input{
+  position:absolute;opacity:0;width:0;height:0;margin:0;
+}
+.wsa__opt-face{
+  display:flex;align-items:center;justify-content:center;
+  min-height:56px;padding:14px 16px;border-radius:10px;
+  border:1.5px solid var(--wsa-line);background:var(--wsa-field);
+  font-size:15px;font-weight:600;color:var(--wsa-ink);
+  transition:border-color .14s ease, background-color .14s ease, box-shadow .14s ease;
+}
+.wsa__opt:hover .wsa__opt-face{border-color:#b9c2c7;}
+.wsa__opt input:checked + .wsa__opt-face{
+  border-color:var(--wsa-accent);
+  background:color-mix(in srgb, var(--wsa-accent) 8%, var(--wsa-field));
+  box-shadow:inset 0 0 0 1px var(--wsa-accent);
+}
+.wsa__opt input:focus-visible + .wsa__opt-face{
+  outline:2px solid var(--wsa-accent);outline-offset:2px;
+}
+
+/* ---- text fields ---- */
+.wsa__grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.wsa__field{min-width:0;}
+.wsa__field--wide{grid-column:1 / -1;}
+.wsa__label{
+  display:block;margin:0 0 7px;font-size:13px;line-height:18px;
+  font-weight:600;color:var(--wsa-ink);
+}
+.wsa__input{
+  display:block;width:100%;min-height:52px;padding:14px 15px;
+  border:1.5px solid var(--wsa-line);border-radius:10px;
+  background:var(--wsa-field);color:var(--wsa-ink);
+  font-family:inherit;font-size:16px;line-height:22px;  /* 16px: stops iOS zooming on focus */
+  transition:border-color .14s ease, box-shadow .14s ease;
+  appearance:none;-webkit-appearance:none;
+}
+.wsa__input::placeholder{color:#9aa4ab;}
+.wsa__input:hover{border-color:#b9c2c7;}
+.wsa__input:focus{
+  outline:none;border-color:var(--wsa-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--wsa-accent) 22%, transparent);
+}
+
+/* ---- submit ---- */
+.wsa__submit{
+  display:block;width:100%;margin:30px 0 0;min-height:56px;
+  padding:16px 28px;border:0;border-radius:10px;cursor:pointer;
+  background:var(--wsa-btn);color:#fff;
+  font-family:inherit;font-size:16px;font-weight:600;letter-spacing:.01em;
+  transition:opacity .14s ease, transform .06s ease;
+}
+.wsa__submit:hover{opacity:.9;}
+.wsa__submit:active{transform:translateY(1px);}
+.wsa__submit:focus-visible{outline:2px solid var(--wsa-accent);outline-offset:3px;}
+
+.wsa__note{margin:16px 0 0;font-size:12.5px;line-height:19px;color:var(--wsa-muted);}
+
+/* ---- success ---- */
+.wsa__done{text-align:center;padding:24px 0 8px;}
+.wsa__tick{color:var(--wsa-accent);margin:0 0 18px;}
+.wsa__done-title{margin:0;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.5px;}
+.wsa__done-body{margin:12px auto 0;font-size:16px;line-height:25px;color:var(--wsa-muted);max-width:40ch;}
+
+/* ---- phone ---- */
+@media (max-width:719px){
+  .wsa{padding:52px 16px 64px;}
+  .wsa__title{font-size:27px;line-height:33px;letter-spacing:-.5px;}
+  .wsa__sub{font-size:15px;line-height:24px;}
+  .wsa__grid{grid-template-columns:1fr;gap:16px;}
+  .wsa__done-title{font-size:23px;line-height:29px;}
+}
+
+/* Browsers without color-mix still get a visible selected state from the
+   border and inset ring above, so no fallback block is needed for layout. */
+
+@media (prefers-reduced-motion:reduce){
+  .wsa *{transition:none !important;}
+}
