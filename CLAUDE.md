@@ -656,6 +656,43 @@ the bottom of Car Chargers. Now first.
   New Arrivals, or make badge-label tag-only. Not changed, because the owner explicitly
   asked that everything in New Arrivals carry the badge.
 
+### Footer links + gift guide refresh — 2026-12-02
+
+Both store data, so both went live immediately; no theme publish involved.
+
+**Footer menu.** The live footer reads `footer-company-v2`
+(`gid://shopify/Menu/316684763457`), confirmed by grepping
+`sections/footer-group.json` — the older `footeer-2` "Brand" menu carries the same
+two labels and is wired to nothing. Changed there:
+
+| Label | was | now |
+|---|---|---|
+| Retailers | `/pages/retailstore` (PAGE) | `https://tronwholesale.com` (HTTP) |
+| Wholesale | `https://tronwholesale.com` | `https://tron-distro.com` (HTTP) |
+
+Both domains checked live first: tronwholesale.com → "Tron Wholesale",
+tron-distro.com → "Tron Distro", each serving its own `/password` page.
+`menuUpdate` replaces the whole item list, so all six items must be resent;
+passing each item's `id` in `MenuItemUpdateInput` keeps the existing items rather
+than recreating them. Verified in the rendered live footer.
+
+**Note:** `/pages/retailstore` is now linked from nowhere in the footer. The page
+still exists and still resolves.
+
+**Holiday Gift Guide rebuilt.** It was 31 products, 29 of them created
+Aug–Oct 2024, and three were sold out. Now **20 products, every one in stock**,
+all created 2025-08 or later. Added 18 recent in-stock items (TR127 open-ear
+headphones, TR110, TR108, TR1N, TR90B, TR115, TR132, TR120, TR122, TR118, TR116,
+TR128, TR32N, TR114, TR129, TR124, TR79, TR125), then removed all 26 of the
+2024-era products at the owner's instruction.
+
+Among the removed: **TR58 TRON Buds** (573 units) and **TR52** (1,148) — both
+heavy-stock items that simply predate the cutoff. Easy to put back.
+
+`collectionUpdate`'s inclusion input takes **`selectionsToRemove`** as well as
+`selectionsToAdd`, both as `[{productId}]` against the
+`CollectionConditionsSource` id. One call can do both.
+
 ### Traps hit this session
 
 - **`collection.new-arrivals.json` is a leftover from an older design** — `category-style-1`,
