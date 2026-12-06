@@ -713,10 +713,18 @@ detail block records **$7.49** as its current Shopify price. AAA was left at
 $7.49 — raising a live price was not asked for. One line to change if the $7.99
 ladder is meant to apply.
 
-**⚠️ The ten new pack variants are all at 0 stock and `DENY`**, so they render
-struck through with a "Sold out" button. Verified on the live PDP: selecting
-20 Pack does show $49.99 and the 30% marker, so the wiring is right — only
-quantities are missing. No stock was invented.
+**Stock: all 12 variants set to 1,000** at Tron WareHouse on the owner's
+instruction ("put stock a lot we have a lot for now"). That overwrote the old
+14 AA / 15 AAA on the 1-Packs, which were stale. Every variant is buyable;
+verified on both live PDPs.
+
+`inventorySetQuantities` needs three things that are easy to miss, each of which
+fails as a separate error in turn: **`changeFromQuantity`** on every line (the
+current value, as a concurrency check — there is no `ignoreCompareQuantity` in
+this version), and the **`@idempotent(key: "...")` directive** on the field.
+Shopify's edge cache also served a stale sold-out state for one variant for
+about a minute afterwards; the product record was already correct, so re-read
+the page before believing a strike-through.
 
 **Images.** Twelve pack photos were uploaded to Files on 2026-12-06 01:07. Each
 has its own count badge printed into the artwork (4/8/16/24/40/80 COUNT), which
