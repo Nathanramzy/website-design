@@ -693,6 +693,64 @@ heavy-stock items that simply predate the cutoff. Easy to put back.
 `selectionsToAdd`, both as `[{productId}]` against the
 `CollectionConditionsSource` id. One call can do both.
 
+### Battery pack sizes — 2026-12-06
+
+TRB20 (AA) and TRB30 (AAA) went from a single 4-count SKU to a **Pack Size**
+option with six variants each, prices from the owner's own spec docs.
+
+| Pack Size | Batteries | Price |
+|---|---|---|
+| 1 Pack (4 Count) | 4 | $7.99 AA / **$7.49 AAA** |
+| 2 Pack (8 Count) | 8 | $9.99 |
+| 4 Pack (16 Count) | 16 | $14.99 |
+| 6 Pack (24 Count) | 24 | $18.99 |
+| 10 Pack (40 Count) | 40 | $29.99 |
+| 20 Pack (80 Count) | 80 | $49.99 |
+
+**⚠️ Price conflict left unresolved.** The docs' ladder is headed "TRON AA & AAA
+— Final Amazon Prices" and puts the 1-PACK at **$7.99 for both**, but TRB30's own
+detail block records **$7.49** as its current Shopify price. AAA was left at
+$7.49 — raising a live price was not asked for. One line to change if the $7.99
+ladder is meant to apply.
+
+**⚠️ The ten new pack variants are all at 0 stock and `DENY`**, so they render
+struck through with a "Sold out" button. Verified on the live PDP: selecting
+20 Pack does show $49.99 and the 30% marker, so the wiring is right — only
+quantities are missing. No stock was invented.
+
+**Images.** Twelve pack photos were uploaded to Files on 2026-12-06 01:07. Each
+has its own count badge printed into the artwork (4/8/16/24/40/80 COUNT), which
+is the only reliable way to tell them apart — **the filenames do not match the
+pack sizes**. `Cascading_TRON_AA_Battery_Pack_Display.png` is the 20-pack,
+`TRON_AAA_Batteries_Four-Count_Pack.png` is the 1-pack, and the AA 4-pack is
+the file still named `ChatGPT_Image_Dec_5_2026_04_29_15_PM-1.png`. Read the
+badge, never the name.
+
+- **`productCreateMedia` does not exist in this API version.** Media is attached
+  through `productUpdate`'s separate **`media:` argument** (`[CreateMediaInput!]`,
+  taking `originalSource` as a URL), not through `ProductUpdateInput`, which has
+  no media field at all. Re-uploading by CDN URL mints a fresh MediaImage, so the
+  alt text can be set in the same call; the originals stay in Files as orphans.
+- Variant images are set with `mediaId` on `ProductVariantsBulkInput`, which also
+  carries `inventoryItem { sku }` and `barcodes: [{type: UPC, value}]`.
+  `ProductVariant.barcode` is gone — it is `barcodes(first:)` with `{type, value}`,
+  and `ProductVariant.image` is gone in favour of `media`.
+- `productOptionsCreate` with `variantStrategy: CREATE` converts the lone Default
+  Title variant onto the first option value and clones it for the rest, **copying
+  the original's price and SKU onto every new variant**. Both must be corrected
+  afterwards or six variants ship at the same price under one SKU.
+
+**SKUs.** The 1-Pack keeps the bare `TRB20` / `TRB30` deliberately — those are the
+codes Marketplace Connect syncs to Amazon, eBay and Walmart, and renaming them
+risks breaking the link. New packs are suffixed `-2P`, `-4P`, `-6P`, `-10P`, `-20P`.
+
+**UPCs** (850082466191 AA, 850082466207 AAA) are from the docs and identify the
+4-count blister pack, so they are set on the 1-Pack variant only. No UPC was
+invented for a multipack.
+
+**Titles** dropped ", 4-Pack" — it contradicted a six-size selector. The
+"CONVENIENT 4-PACK" bullet became "CHOOSE YOUR PACK SIZE" for the same reason.
+
 ### Traps hit this session
 
 - **`collection.new-arrivals.json` is a leftover from an older design** — `category-style-1`,
