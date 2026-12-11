@@ -704,16 +704,22 @@ only; nothing else in the catalogue was touched.
 
 | Pack Size | Batteries | was | now (+30%) |
 |---|---|---|---|
-| 1 Pack (4 Count) | 4 | $7.99 AA / $7.49 AAA | **$10.39 AA / $9.74 AAA** |
+| 1 Pack (4 Count) | 4 | $7.99 AA / $7.49 AAA | **$10.39 AA / $9.99 AAA** |
 | 2 Pack (8 Count) | 8 | $9.99 | **$12.99** |
 | 4 Pack (16 Count) | 16 | $14.99 | **$19.49** |
-| 6 Pack (24 Count) | 24 | $18.99 | **$24.69** |
+| 6 Pack (24 Count) | 24 | $18.99 | **$24.99** |
 | 10 Pack (40 Count) | 40 | $29.99 | **$38.99** |
 | 20 Pack (80 Count) | 80 | $49.99 | **$64.99** |
 
-Exact ×1.30, rounded half-up to the cent — so two land off the usual .99/.49
-endings (**$24.69** and the AAA **$9.74**). No compare-at price was set: the
-raise is to the real selling price, not a struck-through reference.
+Exact ×1.30 first, then the owner asked for the odd endings rounded up to the
+nearest retail figure: the 6-Packs went $24.69 → **$24.99** and the AAA 1-Pack
+$9.74 → **$9.99**. The AA 1-Pack is still **$10.39** and is the one price not on
+a .99/.49 ending — left alone because rounding it is a bigger jump than the
+others and no target was given. No compare-at price was set anywhere: the raise
+is to the real selling price, not a struck-through reference.
+
+That rounding also closed the old AA/AAA 1-Pack gap by half — AAA is now $9.99
+against AA's $10.39, where the docs' ladder wants both the same.
 
 **These sit under the live sitewide 30% discount**, so what a shopper actually
 pays roughly tracks the old shelf price: the AA 20-pack was $34.99 after the
@@ -721,9 +727,9 @@ sale and is now $45.49. Worth remembering when the sale ends on Jan 10 — the
 shelf prices stay at the raised figures unless someone changes them back.
 
 **⚠️ Price conflict still unresolved.** The docs' ladder is headed "TRON AA & AAA
-— Final Amazon Prices" and puts the 1-PACK at the same figure for both, but AAA
-was and remains the cheaper of the two ($7.49 before the raise, $9.74 after).
-Never reconciled.
+— Final Amazon Prices" and puts the 1-PACK at the same figure for both. AAA has
+always been the cheaper of the two here — $7.49, then $9.74, now $9.99 against
+AA's $10.39. Never reconciled.
 
 **Stock: all 12 variants set to 1,000** at Tron WareHouse on the owner's
 instruction ("put stock a lot we have a lot for now"). That overwrote the old
