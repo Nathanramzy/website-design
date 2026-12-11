@@ -698,20 +698,32 @@ heavy-stock items that simply predate the cutoff. Easy to put back.
 TRB20 (AA) and TRB30 (AAA) went from a single 4-count SKU to a **Pack Size**
 option with six variants each, prices from the owner's own spec docs.
 
-| Pack Size | Batteries | Price |
-|---|---|---|
-| 1 Pack (4 Count) | 4 | $7.99 AA / **$7.49 AAA** |
-| 2 Pack (8 Count) | 8 | $9.99 |
-| 4 Pack (16 Count) | 16 | $14.99 |
-| 6 Pack (24 Count) | 24 | $18.99 |
-| 10 Pack (40 Count) | 40 | $29.99 |
-| 20 Pack (80 Count) | 80 | $49.99 |
+**Prices were raised 30% on 2026-12-11** at the owner's instruction
+("increase the price of all variations by 30%... Battery's only"). Batteries
+only; nothing else in the catalogue was touched.
 
-**⚠️ Price conflict left unresolved.** The docs' ladder is headed "TRON AA & AAA
-— Final Amazon Prices" and puts the 1-PACK at **$7.99 for both**, but TRB30's own
-detail block records **$7.49** as its current Shopify price. AAA was left at
-$7.49 — raising a live price was not asked for. One line to change if the $7.99
-ladder is meant to apply.
+| Pack Size | Batteries | was | now (+30%) |
+|---|---|---|---|
+| 1 Pack (4 Count) | 4 | $7.99 AA / $7.49 AAA | **$10.39 AA / $9.74 AAA** |
+| 2 Pack (8 Count) | 8 | $9.99 | **$12.99** |
+| 4 Pack (16 Count) | 16 | $14.99 | **$19.49** |
+| 6 Pack (24 Count) | 24 | $18.99 | **$24.69** |
+| 10 Pack (40 Count) | 40 | $29.99 | **$38.99** |
+| 20 Pack (80 Count) | 80 | $49.99 | **$64.99** |
+
+Exact ×1.30, rounded half-up to the cent — so two land off the usual .99/.49
+endings (**$24.69** and the AAA **$9.74**). No compare-at price was set: the
+raise is to the real selling price, not a struck-through reference.
+
+**These sit under the live sitewide 30% discount**, so what a shopper actually
+pays roughly tracks the old shelf price: the AA 20-pack was $34.99 after the
+sale and is now $45.49. Worth remembering when the sale ends on Jan 10 — the
+shelf prices stay at the raised figures unless someone changes them back.
+
+**⚠️ Price conflict still unresolved.** The docs' ladder is headed "TRON AA & AAA
+— Final Amazon Prices" and puts the 1-PACK at the same figure for both, but AAA
+was and remains the cheaper of the two ($7.49 before the raise, $9.74 after).
+Never reconciled.
 
 **Stock: all 12 variants set to 1,000** at Tron WareHouse on the owner's
 instruction ("put stock a lot we have a lot for now"). That overwrote the old
