@@ -845,3 +845,84 @@ nothing important within ~8% of any edge. Desktop text sits left, mobile text si
   filter pipe.** This broke the related-products section into rendering an empty grid, and it
   only surfaced because the result was checked in a browser. Use `awk`, or a different
   delimiter, for anything containing `|`.
+
+### Build pass — 2026-12-12 (theme 192661815617, awaiting publish)
+
+Working copy **Tron — header, swatches, pages Dec 12** —
+`gid://shopify/OnlineStoreTheme/192661815617`, duplicated from the then-MAIN
+`192208863553`. Four complaints from the owner, all reproduced in a real browser
+before being touched.
+
+**Colour swatches were completely unclickable on desktop.** Not a markup problem —
+a stacking one. `.xo-product-image--cover` carries `z-index:9`; the colour row sat
+at `z-index:3`. The card is an `<xo-animate>` with a transform and opacity < 1, so
+**the card itself is the stacking context** and the two compete inside it, which is
+why the photo painted over the dots. Proof, rather than inference:
+`document.elementFromPoint()` on a dot returned `IMG.xo-product-first-image`, and
+Playwright refused the click with *"a.xo-product-card__image-link … subtree
+intercepts pointer events"*. Clicking a colour did nothing. Now `z-index:12`, plus a
+20×28 hit area via `::after{inset:-7px -3px}` — the inset stops 3px short of the
+21px centre spacing so neighbouring targets never overlap. Appearance unchanged
+(the owner explicitly approved how these look). **An intermediate test at
+`z-index:6` still failed — anything below 9 does.**
+Mobile was never broken: below 768px `.tsw` is `position:static`, so it was never
+under the photo.
+
+**Search placeholder was being cut off mid-word.** Measured across 1260→1600px in
+20px steps: from **1280 to 1439 the text needs 254px and gets 137–173px**, so every
+13–14" laptop drew "Search cables, c…". There was no geometric collision with
+"Support Center" at any width — the existing shrink rule holds — the ugliness was
+purely the ellipsis. The pill is built in JS, so it now emits two spans and CSS
+picks one: "Search products" below 1440, the full string above. **Don't "fix" this
+by widening the pill in that band** — at 1280 the gap to the nav is only 27px.
+
+**Search overlay felt slow because focus was being stolen, not because it was slow.**
+In-page instrumentation (a MutationObserver plus a rAF poll, not external polling —
+Playwright's own round-trips inflate this by ~130ms):
+
+| | before | after |
+|---|---|---|
+| field visible | 102ms | 95ms |
+| field actually focused | **382ms** | **179ms** |
+
+`xo-modal` pulls focus onto itself at ~336ms and hands it back at ~343ms, so a
+single `focus()` call right after the click is silently undone. `tronGrabSearchFocus()`
+now holds the field across an 800ms window, bailing the moment the shopper types or
+focuses another control inside `.tron-s`. Debounce on suggestions 180ms → 100ms.
+Also: every ancestor of the field computed `transition: all 0s`, so the panel just
+popped — `.tron-s` now has a 220ms `tron-s-in` keyframe (it animates on `.tron-s`
+rather than the vendor wrapper, so it replays whenever the modal leaves
+`display:none` without hooking xo-modal's own open mechanism). Honours
+`prefers-reduced-motion`.
+
+**Returns / Shipping / FAQs were on the wrong template — one field each, no rewriting.**
+All three had a **`templateSuffix`** (`returns`, `shipping`, `faqs`) pointing at
+templates whose `custom_liquid` held a pasted, inline-styled card block — grey panel,
+centred, `#14b8a6` (**not** the brand `#2a9fb4`), Arial fallback, and `/pages/returns`
+had no `<h1>` at all. Meanwhile **the real, well-written copy was already sitting in
+each page's body the whole time**, just never rendered. Warranty looked right purely
+because its `templateSuffix` is `""`.
+Fix: `pageUpdate` setting `templateSuffix: ""` on all three, so they render through
+the default `templates/page.json` → the `tron-page` section (breadcrumb + H1 +
+`.tprose`), exactly like Warranty. **Store data, so this is already live — no publish
+involved.** Verified: Inter 48px H1, breadcrumb present, `tron_page` section, 32px H1
+and no horizontal overflow on an iPhone 13.
+Reverse by setting the suffix back to the handle. The old card markup is untouched in
+`templates/page.{returns,shipping,faqs}.json`.
+**Warranty needed nothing** — it was already correct. Note `templates/page.warranty.json`
+exists but is dead: the page doesn't use it, and the `warranty_policy` section inside it
+still says *"Warranty Page Under Construction"*.
+
+Traps worth keeping:
+
+- **`theme_bash` dies on recursive greps.** `grep -rln "tsw" --include="*.liquid" .`
+  timed out twice, and so did globbing `sections/*.liquid` — `sections/ss-featured-collection-tabs-2.liquid`
+  is 201KB. Loop with a size guard instead:
+  `for f in sections/*.liquid; do [ $(wc -c < "$f") -lt 200000 ] && grep -q ...; done`
+- **There is no `python3` in `theme_bash`.** Use `awk` with a quoted heredoc
+  (`<<'AWKEOF'`) so nothing is shell-expanded — that also sidesteps the long-standing
+  `sed`-and-Liquid-pipe problem.
+- `themeDuplicate` returns **`newTheme`**, not `theme`.
+- There is **no `pageByHandle`** on QueryRoot — use `pages(query: "handle:x OR handle:y")`.
+- A freshly duplicated theme returns *"still being processed"* for ~2 minutes; reads
+  against the old theme work fine meanwhile.
