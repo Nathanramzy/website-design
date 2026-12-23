@@ -926,3 +926,82 @@ Traps worth keeping:
 - There is **no `pageByHandle`** on QueryRoot — use `pages(query: "handle:x OR handle:y")`.
 - A freshly duplicated theme returns *"still being processed"* for ~2 minutes; reads
   against the old theme work fine meanwhile.
+
+### Nav grew to 9 items — 2026-12-23
+
+The owner sent a screenshot of the header with two new top-level items and asked for the
+nav to match it. Added to `main-menu-v2` (`gid://shopify/Menu/316684763457`… actually
+`Menu/316663497025`), between **Car** and **Audio**:
+
+| Item | Points at | Products |
+|---|---|---|
+| **Phone accessories** | `/collections/phone-accesorios` | 8 |
+| **Power & Electrical** | `/collections/power-electrical` (new) | 6 |
+
+Both are **store data, so both went live the moment they were saved** — on the *current*
+MAIN theme, which does **not** carry the header fix. See the warning below.
+
+- **`Phone Accessories` was a junk drawer**: it held the ANC earbuds, the Open-Ear
+  headphones and both battery SKUs alongside two mounts. Cleaned to mounts + ring grips
+  only (8 products). Nothing linked to it before, so nothing broke.
+- **`Power & Electrical` is new** — `gid://shopify/Collection/667871609153`, handle
+  `power-electrical`: 4 power banks + AA/AAA. Had to be **published to the Online Store
+  publication explicitly** (`publishablePublish`, `Publication/247682597185`); a
+  collection created by API is published to *nothing* by default and 404s until you do.
+
+**⚠️ The live header is broken until theme `192661815617` is published.** Measured on
+the live store right after the menu saved: nav 9 items, search pill still shown, gap
+**-104px at 1280, -73 at 1440, 0 at 1600** — "Shop By" and "Support Center" print
+straight through the search placeholder. The unpublished Dec 12 theme handles it
+correctly (pill hidden, magnifier shown) at all three widths.
+
+**The fix measures rather than guessing a breakpoint.** A 9-item nav needs 1019px and the
+nav will not shrink (items are `min-width:auto`), so it overflows *through* the pill
+rather than squeezing it. `fitSearchPill()` in `sections/main-predictive-search.liquid`
+reads the real gap between nav right edge and pill left edge after layout; under 16px it
+adds `.is-cramped` to the pill and `.tron-show-search-icon` to the theme's own magnifier,
+which opens the same overlay. Runs on insert, on `resize` (90ms debounce), on `load` and
+after `document.fonts.ready`. Verified both ways on the preview: **7 items → pill shows
+(gap 46/58/187 at 1280/1440/1600); 9 items → pill hides and the icon takes over, and the
+pill returns at 1920 where the gap is 185.** So it stays correct whichever way the menu
+goes.
+
+API notes:
+
+- **`menuUpdate` replaces the entire item list**, sub-items included. Re-send every item
+  *and* every child with its `id`, or they are destroyed and recreated. Use `resourceId`
+  (+ `type`), not `url`.
+- **`collectionCreate` has no `products` field** and `collectionAddProducts` is now hard
+  **deprecated and refused**. For a *new* collection use
+  `collectionUpdate(collection: {id, sourcesToCreate: [{source: {title, inclusion:
+  {selections: [{productId}]}}}]})` — note `selections`, not `selectionsToAdd`, and a
+  `title` is required. `selectionsToAdd`/`selectionsToRemove` are for a source that
+  already exists, and `sourcesToUpdate` **requires** an existing source `id`, which a
+  freshly created collection does not have.
+- `collectionCreate(input:)` → **`collectionCreate(collection:)`**.
+- `Collection.publications` → **`resourcePublications`**; `Publication.name` →
+  `publication.catalog.title`.
+
+### New products from packaging renders — 2026-12-23
+
+Four files uploaded 08:04. **Shopify Files are public the moment `fileStatus` is `READY`**
+— all four fetched over plain `curl` with no credentials. There is no private/public
+toggle on Files, so "make them public" is already true and needs no action.
+
+Three are new SKUs, created as **DRAFT** (`Product/15628972261697`, `…294465`, `…360001`):
+
+| SKU | Product | Note |
+|---|---|---|
+| **TR123** | Wireless Speaker — hands-free calling, 8hr playtime, 3ft USB-C cable | fills the **audio speakers** trademark gap |
+| **TR131** | Item Finder — Apple Find My + Android Find Hub | fills the **GPS/tracking devices** gap; UPC **850082466481**, FCC/IC 214-124621 |
+| **TR139** | Magnetic Car Phone Mount, suction base | category already covered |
+
+The fourth file is TR131's full packaging dieline, which is where the UPC, the FCC/IC ID
+and the 2-year warranty came from.
+
+- **Left as drafts deliberately: there is no price and no stock on any of them.** Publishing
+  would put three $0.00 products on the storefront. They need price + quantity, then one
+  `productUpdate` to `ACTIVE`.
+- Only what is printed on the packaging went into the descriptions — nothing invented.
+- **The TR131 box says "Made in China."** The storefront had that phrase deliberately swept
+  on 2026-11-29; it was kept out of the description, so the two now disagree. Owner's call.
