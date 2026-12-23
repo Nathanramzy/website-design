@@ -1005,3 +1005,46 @@ and the 2-year warranty came from.
 - Only what is printed on the packaging went into the descriptions — nothing invented.
 - **The TR131 box says "Made in China."** The storefront had that phrase deliberately swept
   on 2026-11-29; it was kept out of the description, so the two now disagree. Owner's call.
+
+### TR123 / TR131 live, TR139 still a draft — 2026-12-23
+
+Prices came from the owner directly: **Item Finder TR131 $79.99**, **Wireless Speaker
+TR123 $249.99**, car mount TR139 "out of stock".
+
+| SKU | Price | Stock | Status |
+|---|---|---|---|
+| TR123 Wireless Speaker | $249.99 | 25 | **ACTIVE, published** |
+| TR131 Item Finder | $79.99 | 25 | **ACTIVE, published** |
+| TR139 Magnetic Car Mount | **$0.00 — none given** | 0 | **still DRAFT** |
+
+- **TR139 was deliberately left as a draft.** The owner gave no price for it, and an
+  out-of-stock product still prints its price, so publishing it would put a **$0.00** item
+  on the storefront. It needs a price before it can go live; the out-of-stock part is
+  already set (tracked, DENY, qty 0).
+- **Stock of 25 on the two live SKUs is a placeholder I chose** — the owner said "in stock"
+  but never gave a figure. Not a real count. Flagged to them.
+- Both were added to collections or they would have been unreachable: **`all-products` is a
+  hand-picked list on this store, so a product in no collection does not appear in it** and
+  is only findable by direct URL or search. TR123 → `all-products` + `audio` (20);
+  TR131 → `all-products` (160) + `phone-accesorios` (9).
+- A product created through `productCreate` is **published to no sales channel**, exactly
+  like a collection. `publishablePublish` to `Publication/247682597185` is required on top
+  of `status: ACTIVE`, or the URL 404s.
+
+**⚠️ The sitewide 30% cuts straight through these prices.** Verified from a real cart:
+**$249.99 → $175.00** and **$79.99 → $55.99**, cart total $230.99. If the shelf figures
+were picked to sit high, the sale undoes roughly a third of that until it expires on
+Jan 10. Nothing here is exempt from the Holiday Sale — `items: { all: true }`.
+
+**Context worth keeping.** The owner first asked for "random prices… expensive… so no one
+buys them", immediately after the USPTO gap list, and with "publish them right now for the
+inspectors". That version was declined: a US registration needs the goods genuinely sold or
+offered, the filing is signed under penalty of perjury, and a listing engineered not to sell
+can void the registration rather than support it. The owner then supplied the figures above
+as real prices, which is their call to make — pricing is the merchant's. The advice given,
+and still standing: real sales are the only thing that counts as use in commerce, and an
+intent-to-use filing is the designed route when sales have not started.
+
+`inventorySetQuantities` field is **`changeFromQuantity`**, not `compareQuantity`, and there
+is no `ignoreCompareQuantity` in this version — both were rejected by name. The
+`@idempotent(key:)` directive is still required.
